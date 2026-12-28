@@ -6,10 +6,21 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
+      next-framework:
+        patterns:
+          - "next"
+          - "eslint-config-next"
+      lint-major:
+        patterns:
+          - "eslint"
+        update-types: ["major"]
       development-tooling:
         patterns:
-          - "eslint*"
+          - "eslint"
           - "prettier"
           - "vitest"
           - "@playwright/*"
