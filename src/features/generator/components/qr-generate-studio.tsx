@@ -127,6 +127,7 @@ function toGenerationError(
 
 type QrGenerateStudioProps = Readonly<{
   initialType?: string | null;
+  scanned?: string;
   initialDesign?: QraftQrDesign;
   initialProject?: ImportedQrProject | null;
   onOpenBarcodeProject(project: ImportedBarcodeProject): void;
@@ -134,6 +135,7 @@ type QrGenerateStudioProps = Readonly<{
 
 export function QrGenerateStudio({
   initialType,
+  scanned,
   initialDesign,
   initialProject,
   onOpenBarcodeProject,
@@ -145,6 +147,7 @@ export function QrGenerateStudio({
   );
   const [drafts, setDrafts] = useState<Record<PayloadId, unknown>>(() => ({
     ...createInitialDrafts(definitions),
+    ...(scanned ? { raw: { value: scanned } } : {}),
     ...(initialProject ? { [initialProject.payloadId]: initialProject.input } : {}),
   }));
   const [errorCorrectionLevel, setErrorCorrectionLevel] = useState<QrErrorCorrectionLevel>(
@@ -534,6 +537,22 @@ export function QrGenerateStudio({
         </a>
         <div className="studio-pane studio-options">
           <div className="studio-editor-stack">
+            <div className="print-reset">
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={() => {
+                  removeLogo();
+                  setDesign(DEFAULT_QR_DESIGN);
+                  if (errorCorrectionLevel === "L") setErrorCorrectionLevel("M");
+                }}
+              >
+                Apply print-safe design
+              </button>
+              <small>
+                Restores black on white, square modules and a four-module border. Removes the logo.
+              </small>
+            </div>
             <QrDesignPanel onChange={setDesign} value={design} />
 
             <QrLogoPanel
@@ -632,6 +651,7 @@ export function QrGenerateStudio({
           </a>
         ) : null}
         <ExportProjectPanel
+          code={currentGeneration.status === "ready" ? currentGeneration.value.rendered : undefined}
           actualRasterDimensions={actualRasterDimensions}
           busy={exporting}
           canExport={currentGeneration.status === "ready"}

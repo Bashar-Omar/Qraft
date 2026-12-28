@@ -24,9 +24,14 @@ The editor keeps the design and preview side by side on larger screens. On phone
 | ----------------------------------- | ------------------------------------------- |
 | ![Overview on a phone](mobile.webp) | ![QR editor on a phone](editor-mobile.webp) |
 
-## Implementation notes
+## Local tools
 
-- The existing generators, validation, project format and export engines are unchanged. The interface uses the same application ports.
-- The studio accepts a preset ID, a content type or barcode mode from the overview. Only recognized choices apply. Content stays out of the URL.
-- The Scan and Batch views show examples and link to available tools. Camera input, image scanning and bulk generation remain planned.
-- Screenshots show the static production build in Chromium at 1440 × 900 and 390 × 844. The gallery is outside the exported site.
+![A decoded QR result on desktop](scan1440.webp)
+
+| Batch on a phone                                  | Print on a tablet                       |
+| ------------------------------------------------- | --------------------------------------- |
+| ![CSV mapping, preview and export](batch390.webp) | ![A4 grid configuration](print768.webp) |
+
+![Print layout in dark mode](printdark.webp)
+
+The gallery uses Chromium screenshots of the static export. Some captures show the full scrollable page. The overview and studio images document the original redesign. The tools section shows the new workflows.

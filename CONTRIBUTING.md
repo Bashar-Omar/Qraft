@@ -68,4 +68,4 @@ Explain why a new dependency is necessary and why Web Platform/existing dependen
 
 ## License
 
-MIT is a strong default, but the repository owner should enter the correct legal copyright holder rather than automation guessing it.
+Qraft code, documentation and original brand assets are distributed under the [MIT License](LICENSE). Third-party components retain their own licenses.

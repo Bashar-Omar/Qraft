@@ -52,7 +52,7 @@ const guides = [
     steps: [
       [
         "For print",
-        "Choose SVG for a scalable original. Keep the aspect ratio locked and check that your print software preserves the border.",
+        "Use Print & PDF to set the width including the clear border. Choose Code only for an artboard, or select a sheet and set rows and columns. Print at actual size. Plain QR stays vector. Styled codes and barcodes use embedded PNGs.",
       ],
       [
         "For screens",
@@ -76,6 +76,40 @@ const guides = [
       [
         "Make a variation",
         "Save your current work before choosing Open project. Pick your saved file, change its content, then run the self-test again. Save the variation under a different name.",
+      ],
+    ],
+  },
+  {
+    id: "scan",
+    title: "Read a code",
+    icon: ScanLine,
+    steps: [
+      [
+        "Choose an image or camera",
+        "On Scan, upload a PNG, JPEG or WebP, or start the camera and allow access. Qraft stops the camera after a result, when you leave the page or when you switch tabs.",
+      ],
+      [
+        "Check what you found",
+        "Review the decoded text and host before choosing to open a link. Create QR from result copies the exact text to the editor. Clear result to start over.",
+      ],
+    ],
+  },
+  {
+    id: "batch",
+    title: "Generate from CSV",
+    icon: Download,
+    steps: [
+      [
+        "Map your columns",
+        "Try the Batch sample or download the template. Match the headers to a website, text, Wi-Fi or barcode entry. Row numbers count data records after the header.",
+      ],
+      [
+        "Check the sample",
+        "Review invalid rows and download the error list. Correct the CSV and import again, or download a ZIP containing only successful codes.",
+      ],
+      [
+        "Protect private fields",
+        "The ZIP includes a file manifest. Keep credentials out of filenames. Anyone with the codes can recover their contents.",
       ],
     ],
   },

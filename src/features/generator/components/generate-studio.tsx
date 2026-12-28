@@ -14,11 +14,13 @@ import { QrGenerateStudio } from "@/features/generator/components/qr-generate-st
 
 type StudioMode = "qr" | "barcode";
 
-export function GenerateStudio() {
+export function GenerateStudio({ scanned }: { scanned?: string } = {}) {
   const params = useSearchParams();
-  const type = params.get("type");
+  const type = scanned ? "raw" : params.get("type");
   const preset = QR_DESIGN_PRESETS.find((item) => item.id === params.get("preset"));
-  const [mode, setMode] = useState<StudioMode>(params.get("mode") === "barcode" ? "barcode" : "qr");
+  const [mode, setMode] = useState<StudioMode>(
+    !scanned && params.get("mode") === "barcode" ? "barcode" : "qr",
+  );
   const [barcodeVisited, setBarcodeVisited] = useState(mode === "barcode");
   const [qrSeed, setQrSeed] = useState<ImportedQrProject | null>(null);
   const [barcodeSeed, setBarcodeSeed] = useState<ImportedBarcodeProject | null>(null);
@@ -98,6 +100,7 @@ export function GenerateStudio() {
       >
         <QrGenerateStudio
           initialType={type}
+          scanned={scanned}
           initialDesign={preset?.design}
           initialProject={qrSeed}
           key={`qr-${qrRevision}`}

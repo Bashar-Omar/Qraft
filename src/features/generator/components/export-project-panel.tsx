@@ -1,3 +1,5 @@
+import { PrintDialog } from "./print-dialog";
+import type { RenderedCode } from "@/core/code/render";
 import { Download, FolderOpen, Save } from "lucide-react";
 import { useId } from "react";
 import type { ChangeEvent } from "react";
@@ -11,6 +13,7 @@ import {
 export type ExportBusyState = "svg" | "png" | "jpeg" | "webp" | "project" | "import" | null;
 
 type ExportProjectPanelProps = Readonly<{
+  code?: RenderedCode;
   busy: ExportBusyState;
   canExport: boolean;
   rasterPixelSize: RasterPixelSize;
@@ -24,6 +27,7 @@ type ExportProjectPanelProps = Readonly<{
 }>;
 
 export function ExportProjectPanel({
+  code,
   busy,
   canExport,
   rasterPixelSize,
@@ -99,6 +103,7 @@ export function ExportProjectPanel({
         </p>
       ) : null}
       <small>SVG scales freely. JPEG fills transparent areas with white.</small>
+      {code && <PrintDialog code={code} disabled={busy !== null || !canExport} />}
       <div className="project-actions">
         <button
           className="button button--secondary"

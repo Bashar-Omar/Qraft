@@ -470,6 +470,7 @@ export function BarcodeGenerateStudio({
           )}
         </PreviewStage>
         <ExportProjectPanel
+          code={currentGeneration.status === "ready" ? currentGeneration.rendered : undefined}
           actualRasterDimensions={actualRasterDimensions}
           busy={exporting}
           canExport={currentGeneration.status === "ready"}

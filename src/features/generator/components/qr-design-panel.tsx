@@ -293,6 +293,16 @@ export function QrDesignPanel({ value, onChange }: QrDesignPanelProps) {
           </select>
         </label>
       </div>
+      <label className="zone-setting">
+        Quiet zone · {value.quietZoneModules} modules
+        <input
+          type="range"
+          min={4}
+          max={16}
+          value={value.quietZoneModules}
+          onChange={(e) => onChange({ ...value, quietZoneModules: e.target.valueAsNumber })}
+        />
+      </label>
     </section>
   );
 }
