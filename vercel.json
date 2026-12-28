@@ -1,4 +1,11 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "main": false,
+      "feat/release-hardening": false,
+      "feat/local-studio-tools": false
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
