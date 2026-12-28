@@ -2,15 +2,15 @@
 
 Design, scan and print QR codes and barcodes in your browser. No account or file upload service is required.
 
-[Live app](https://qraft-jade.vercel.app) · [Screenshots](docs/ui/README.md) · [Release checklist](docs/40-RELEASE-READINESS.md) · [Contributing](CONTRIBUTING.md)
+[Live app](https://qraft-jade.vercel.app) · [Screenshots](docs/ui/README.md) · [Release checklist](docs/40-RELEASE-READINESS.md) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-![Qraft studio with QR design controls and a live preview](docs/ui/studio.webp)
+![Qraft for the web](docs/ui/overview.webp)
 
 ## Try it
 
 1. In **Generate**, enter a destination, choose a style and run the local self-test. Save an editable `.qraft.json` project or export SVG, PNG, JPEG or WebP. Copy SVG markup or a PNG image on supported browsers.
 2. In **Print & PDF**, choose a physical width including the quiet zone. Export a single code or repeat it on A4, Letter or custom paper. Print at actual size and scan a proof.
-3. In **Scan**, paste or select a PNG, JPEG or WebP, or allow camera access over HTTPS or localhost. Review decoded content before opening any destination. Send the original text to the QR editor without adding it to a URL.
+3. In **Scan**, drop, paste or select a PNG, JPEG or WebP, or allow camera access over HTTPS or localhost. Review decoded content before opening any destination. Send the original text to the QR editor without adding it to a URL.
 4. In **Batch**, try the sample, then import a CSV. Map the columns, inspect invalid rows and download successful codes as a ZIP or a multi-page PDF. A4 and Letter sheets fit up to 15 different codes per page, in source order.
 
 ## Coverage
@@ -47,6 +47,12 @@ pnpm test:e2e
 ```
 
 The build checks [compressed JavaScript limits](scripts/check-budgets.mjs) for each entry page. The browser suite includes automated accessibility checks in desktop and mobile layouts.
+
+## Studio
+
+![Live QR preview, color controls and export panel](docs/ui/studio.webp)
+
+The mobile toolbar links to the preview and design controls and exports a PNG in one tap. Expand the content picker to see all QR actions. On the overview, select the sculpture to move its individual layers and use the print guide to estimate raster size.
 
 ## Architecture
 

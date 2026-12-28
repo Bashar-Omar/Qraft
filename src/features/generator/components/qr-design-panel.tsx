@@ -1,3 +1,4 @@
+import { Check, Palette } from "lucide-react";
 import { PresetPicker } from "./preset-picker";
 import type { ChangeEvent } from "react";
 
@@ -30,6 +31,15 @@ const EYE_DOT_OPTIONS: readonly Readonly<{ value: QrEyeDotShape; label: string }
   { value: "square", label: "Square" },
   { value: "dot", label: "Dot" },
 ];
+
+const INKS = [
+  ["Carbon", "#000000"],
+  ["Slate", "#334155"],
+  ["Ocean", "#18458f"],
+  ["Pine", "#006149"],
+  ["Plum", "#673460"],
+  ["Garnet", "#972333"],
+] as const;
 
 const GRADIENT_ANGLES = [0, 45, 90, 135] as const;
 
@@ -83,7 +93,10 @@ export function QrDesignPanel({ value, onChange }: QrDesignPanelProps) {
 
   return (
     <section className="design-panel" aria-labelledby="designer-heading">
-      <h2 id="designer-heading">Design</h2>
+      <h2 className="editing-title" id="designer-heading">
+        <Palette size={18} />
+        Design
+      </h2>
       <PresetPicker active={activePreset?.id} onSelect={applyPreset} />
       <fieldset className="design-group">
         <legend>Foreground</legend>
@@ -125,23 +138,41 @@ export function QrDesignPanel({ value, onChange }: QrDesignPanelProps) {
         </div>
 
         {value.foreground.kind === "solid" ? (
-          <label className="design-color-field">
-            <span>Module color</span>
-            <span className="design-color-control">
-              <input
-                aria-label="Module color"
-                onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                  onChange({
-                    ...value,
-                    foreground: { kind: "solid", color: asHexColor(event.target.value) },
-                  })
-                }
-                type="color"
-                value={value.foreground.color}
-              />
-              <code>{value.foreground.color.toUpperCase()}</code>
-            </span>
-          </label>
+          <div className="ink-controls">
+            <label className="design-color-field">
+              <span>Module color</span>
+              <span className="design-color-control">
+                <input
+                  aria-label="Module color"
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    onChange({
+                      ...value,
+                      foreground: { kind: "solid", color: asHexColor(event.target.value) },
+                    })
+                  }
+                  type="color"
+                  value={value.foreground.color}
+                />
+                <code>{value.foreground.color.toUpperCase()}</code>
+              </span>
+            </label>
+            <div className="ink-swatches" role="group" aria-label="Ink presets">
+              {INKS.map(([title, color]) => (
+                <button
+                  key={title}
+                  type="button"
+                  title={title}
+                  aria-label={title + " ink"}
+                  aria-pressed={foregroundPrimary.toLowerCase() === color}
+                  onClick={() => onChange({ ...value, foreground: { kind: "solid", color } })}
+                >
+                  <span style={{ backgroundColor: color }}>
+                    {foregroundPrimary.toLowerCase() === color && <Check size={15} />}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
         ) : (
           <div className="design-gradient-grid">
             <label className="design-color-field">

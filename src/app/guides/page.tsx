@@ -142,6 +142,7 @@ export default function GuidesPage() {
   return (
     <article className="shell manual">
       <h1>Studio guides.</h1>
+      <p className="manual-intro">Choose a format, test your design and prepare a print file.</p>
       <div className="manual-layout">
         <aside aria-label="Guide sections">
           {guides.map(({ id, icon: Icon, title }) => (

@@ -1,6 +1,6 @@
 # Qraft v1 readiness
 
-The [roadmap](13-ROADMAP.md) defines v1. The estimate weights user journeys and the evidence still needed to ship them. It excludes post-v1 cloud services, analytics, sync and PWA work. R1 is main at `7737cca`. R2 is the release-hardening candidate.
+The [roadmap](13-ROADMAP.md) defines v1. The estimate weights user journeys and the evidence still needed to ship them. It excludes post-v1 cloud services, analytics, sync and PWA work. This table records the earlier estimates for R1 (`7737cca`) and R2 (`e781964`). See the [release notes](../CHANGELOG.md) for changes since R2.
 
 | Workstream                    |  Weight | Before |     R1 |     R2 | Remaining work                                              |
 | ----------------------------- | ------: | -----: | -----: | -----: | ----------------------------------------------------------- |
@@ -15,9 +15,9 @@ The [roadmap](13-ROADMAP.md) defines v1. The estimate weights user journeys and 
 | Public release                |       5 |      3 |      3 |      3 | Publish the approved build, release notes and tag           |
 | **Total**                     | **100** | **59** | **89** | **93** |                                                             |
 
-## Release hold
+## Public build
 
-Production still serves the previous studio. Git deployments for main and the two studio work branches are paused in `vercel.json`. Remove the temporary `git.deploymentEnabled` overrides in the approved final release. Keep the headers. Confirm the expected production commit, canonical URLs, camera permission policy and security headers before tagging v1.
+Git deployments are enabled. Vercel builds the static export on main. Check the production commit, canonical origin and response headers when deploying. The [gallery](ui/README.md) records the desktop and mobile layouts. Physical cameras, external readers, assistive technologies and print proofs still require manual verification.
 
 ## Runtime boundary
 

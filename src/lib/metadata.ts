@@ -39,7 +39,9 @@ export function pageMetadata(path: keyof typeof pages): Metadata {
       title,
       description,
       url: path,
-      images: [{ url: "/brand/glass.webp", alt: "Layered glass QR symbol" }],
+      images: [
+        { url: "/brand/social.jpg", width: 1200, height: 630, alt: "Qraft QR and barcode studio" },
+      ],
     },
   };
 }

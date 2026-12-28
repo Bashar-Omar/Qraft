@@ -1,4 +1,5 @@
 "use client";
+import { PayloadPicker } from "./payload-picker";
 import { PayloadIcon } from "./payload-icon";
 import { PreviewStage } from "./preview-stage";
 
@@ -233,10 +234,6 @@ export function QrGenerateStudio({
       active = false;
     };
   }, [currentDraft, design, errorCorrectionLevel, logo, payloadId, requestKey]);
-
-  const selectPayload = (nextPayloadId: PayloadId) => {
-    setPayloadId(nextPayloadId);
-  };
 
   const updateDraft = (value: unknown) => {
     setDrafts((current) => ({
@@ -494,27 +491,13 @@ export function QrGenerateStudio({
 
   return (
     <div className="studio-shell">
-      <aside className="studio-pane studio-pane--types">
-        <h2>Content type</h2>
-        <div className="type-list studio-mobile-types" aria-label="Payload type">
-          {definitions.map((definition) => (
-            <button
-              aria-pressed={payloadId === definition.id}
-              className="type-row"
-              key={definition.id}
-              onClick={() => selectPayload(definition.id)}
-              type="button"
-              title={definition.description}
-            >
-              <PayloadIcon id={definition.id} />
-              {definition.label}
-            </button>
-          ))}
-        </div>
-      </aside>
+      <PayloadPicker choices={definitions} selected={payloadId} onSelect={setPayloadId} />
       <div className="studio-center">
         <section className="studio-pane studio-pane--editor">
-          <h2>{payloadRegistry.get(payloadId).label} content</h2>
+          <h2 className="editing-title">
+            <PayloadIcon id={payloadId} />
+            {payloadRegistry.get(payloadId).label} content
+          </h2>
           <div className="studio-editor-stack">
             <PayloadEditor
               issues={fieldIssues}
@@ -544,22 +527,6 @@ export function QrGenerateStudio({
         </MobileExport>
         <div className="studio-pane studio-options">
           <div className="studio-editor-stack">
-            <div className="print-reset">
-              <button
-                type="button"
-                className="button button--secondary"
-                onClick={() => {
-                  removeLogo();
-                  setDesign(DEFAULT_QR_DESIGN);
-                  if (errorCorrectionLevel === "L") setErrorCorrectionLevel("M");
-                }}
-              >
-                Apply print-safe design
-              </button>
-              <small>
-                Restores black on white, square modules and a four-module border. Removes the logo.
-              </small>
-            </div>
             <QrDesignPanel onChange={setDesign} value={design} />
 
             <QrLogoPanel
@@ -596,6 +563,22 @@ export function QrGenerateStudio({
                 payload.
               </p>
             </fieldset>
+            <div className="print-reset">
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={() => {
+                  removeLogo();
+                  setDesign(DEFAULT_QR_DESIGN);
+                  if (errorCorrectionLevel === "L") setErrorCorrectionLevel("M");
+                }}
+              >
+                Apply print-safe design
+              </button>
+              <small>
+                Restores black on white, square modules and a four-module border. Removes the logo.
+              </small>
+            </div>
           </div>
         </div>
         <div className="studio-diagnostics">

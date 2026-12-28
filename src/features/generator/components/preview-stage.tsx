@@ -24,7 +24,7 @@ export function PreviewStage({
   }, [status]);
   const dialog = useRef<HTMLDialogElement>(null);
   return (
-    <div className="preview-block" id={id}>
+    <div className="preview-block" id={id} data-status={status}>
       <span className="sr-only" role="status">
         {announcement}
       </span>
@@ -49,6 +49,7 @@ export function PreviewStage({
             data-surface={option}
             title={option}
             aria-label={option + " background"}
+            type="button"
             aria-pressed={surface === option}
             onClick={() => setSurface(option)}
           />

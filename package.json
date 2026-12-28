@@ -1,6 +1,6 @@
 {
   "name": "qraft",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Qraft — a privacy-first QR and barcode studio.",
   "license": "MIT",
