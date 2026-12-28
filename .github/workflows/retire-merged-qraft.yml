@@ -1,0 +1,36 @@
+name: Retire verified Qraft branches
+on:
+  push:
+    branches: [feat/release-hardening]
+    paths: [.github/workflows/retire-merged-qraft.yml]
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    if: github.repository == 'Bashar-Omar/Qraft'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: main
+      - name: Remove only unchanged branches with a matching squash on main
+        shell: bash
+        run: |
+          set -euo pipefail
+          retire() {
+            local branch="$1" tip="$2" merged="$3"
+            if [[ "$(git rev-parse --verify -q "refs/remotes/origin/$branch" || true)" != "$tip" ]]; then
+              echo "Skipping absent or updated $branch"
+              return
+            fi
+            git merge-base --is-ancestor "$merged" HEAD
+            git diff --quiet "$tip" "$merged"
+            git push --force-with-lease="refs/heads/$branch:$tip" origin ":refs/heads/$branch"
+          }
+          retire feat/phase-3b-event-raw 6d59155131d220c7b0ed72c97b94e743a4ab5cb1 a627147d4b2bd8348a3c632d3932b40ce1fb7c34
+          retire feat/phase-4-barcode-breadth f1d533d37554c9415eb9dabf62ad5b34a407c67d f661eeb0d84310b23bb95541ef6695470478b473
+          retire feat/phase-4f-expert-catalog 4e0736e804f2c022c6c085dce19cc75a5e2394da b142235897c2ca2b48bc237715001879500700e2
+          retire feat/qraft-studio-redesign 9a988c8ec00f6806e7ab4e8c1681d59658fa7c79 4ee77630941bfd98942ff22fa050c98d90758c7c
+          retire feat/local-studio-tools 4c92e43cde0214794fa8f10f1801507903a822c4 7737ccad506c3167dc4c88db7fb8068bf520d6d5
