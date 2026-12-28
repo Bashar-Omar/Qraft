@@ -46,3 +46,9 @@ it("does not put sensitive cells in error reports", () => {
     "'=test",
   );
 });
+it("accepts regional separators and keeps Arabic filenames portable", () => {
+  const input = parseTable('"region, city";text\nالقاهرة;مرحبا\nالقاهرة;أهلا');
+  const rows = prepareRows(input.rows, 2, "text", { text: 1 }, "{name}", 0);
+  expect(rows.map((r) => r.base)).toEqual(["القاهرة", "القاهرة-2"]);
+  expect(parseTable("item\ttext\n01\thello, world").rows).toEqual([["01", "hello, world"]]);
+});

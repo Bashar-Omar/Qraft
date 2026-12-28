@@ -34,4 +34,12 @@ The editor keeps the design and preview side by side on larger screens. On phone
 
 ![Print layout in dark mode](printdark.webp)
 
+## Batch sheets and quick export
+
+![CSV preview with PDF sheet export](sheets.webp)
+
+| Quick PNG export on a phone                      | Privacy on a tablet                        |
+| ------------------------------------------------ | ------------------------------------------ |
+| ![Mobile studio and PNG action](quick-save.webp) | ![Privacy page in dark mode](privacy.webp) |
+
 The gallery uses Chromium screenshots of the static export. Some captures show the full scrollable page. The overview and studio images document the original redesign. The tools section shows the new workflows.

@@ -1,7 +1,7 @@
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { ArrowRight, ScanLine, SwatchBook, Download, FolderOpen, ShieldCheck } from "lucide-react";
 import "./guides.css";
-export const metadata = { title: "Guides" };
 const guides = [
   {
     id: "design",
@@ -59,6 +59,10 @@ const guides = [
         "PNG keeps edges crisp. WebP supports transparency too. JPEG adds a white base behind transparent areas.",
       ],
       [
+        "Copy into another app",
+        "Copy SVG places the artwork markup on your clipboard. Copy PNG places the rendered image there. Use Download instead if your browser blocks clipboard access.",
+      ],
+      [
         "Read the actual size",
         "The size selector sets a target. Qraft fits whole pixels to the grid so the output may differ slightly. Check the dimensions beside the selector.",
       ],
@@ -86,7 +90,7 @@ const guides = [
     steps: [
       [
         "Choose an image or camera",
-        "On Scan, upload a PNG, JPEG or WebP, or start the camera and allow access. Qraft stops the camera after a result, when you leave the page or when you switch tabs.",
+        "On Scan, choose or paste a PNG, JPEG or WebP. You can also start the camera and allow access. Use the light control if your camera supports it. Qraft stops the camera after a result, when you leave the page or when you switch tabs.",
       ],
       [
         "Check what you found",
@@ -101,11 +105,15 @@ const guides = [
     steps: [
       [
         "Map your columns",
-        "Try the Batch sample or download the template. Match the headers to a website, text, Wi-Fi or barcode entry. Row numbers count data records after the header.",
+        "Try the Batch sample or download the template. Use UTF-8 with a header and separate columns with commas, semicolons or tabs. Match the headers to a website, text, Wi-Fi or barcode entry. Row numbers count data records after the header.",
       ],
       [
         "Check the sample",
         "Review invalid rows and download the error list. Correct the CSV and import again, or download a ZIP containing only successful codes.",
+      ],
+      [
+        "Print different codes on one sheet",
+        "Select PDF in Export format. Choose A4 or Letter for 15 cells per page. Check the page numbers in Review rows. Invalid entries are skipped and the remaining codes keep their original order.",
       ],
       [
         "Protect private fields",
@@ -129,6 +137,7 @@ const guides = [
     ],
   },
 ] as const;
+export const metadata = pageMetadata("/guides");
 export default function GuidesPage() {
   return (
     <article className="shell manual">

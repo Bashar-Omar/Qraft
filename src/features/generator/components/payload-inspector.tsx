@@ -89,7 +89,16 @@ export function PayloadInspector({ result }: PayloadInspectorProps) {
           {result.fields.map((field) => (
             <div key={field.key}>
               <dt>{field.label}</dt>
-              <dd>{field.value || "—"}</dd>
+              <dd>
+                {field.key === "password" && field.value ? (
+                  <details key={field.value}>
+                    <summary>Show password</summary>
+                    <bdi>{field.value}</bdi>
+                  </details>
+                ) : (
+                  <bdi>{field.value || "—"}</bdi>
+                )}
+              </dd>
             </div>
           ))}
         </dl>
@@ -108,7 +117,7 @@ export function PayloadInspector({ result }: PayloadInspectorProps) {
 
       <details className="payload-inspector__raw">
         <summary>Raw encoded payload</summary>
-        <pre>{result.rawPayload}</pre>
+        <pre dir="auto">{result.rawPayload}</pre>
       </details>
 
       <div className="payload-inspector__footer">

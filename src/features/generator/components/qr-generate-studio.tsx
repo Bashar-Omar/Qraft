@@ -40,6 +40,7 @@ import {
   ExportProjectPanel,
   type ExportBusyState,
 } from "@/features/generator/components/export-project-panel";
+import { MobileExport } from "./mobile-export";
 import { downloadArtifact } from "@/features/generator/lib/download";
 import {
   DEFAULT_RASTER_PIXEL_SIZE,
@@ -196,6 +197,7 @@ export function QrGenerateStudio({
 
   useEffect(() => {
     return () => {
+      logoPrepareAttempt.current += 1;
       if (logoObjectUrl.current) {
         URL.revokeObjectURL(logoObjectUrl.current);
         logoObjectUrl.current = null;
@@ -206,26 +208,28 @@ export function QrGenerateStudio({
   useEffect(() => {
     let active = true;
 
-    void generateCode({
-      payloadId,
-      input: currentDraft,
-      errorCorrectionLevel,
-      design,
-      logoAsset: logo?.renderAsset,
-    })
-      .then((value) => {
-        if (active) {
-          setGeneration({ status: "ready", requestKey, value });
-        }
+    const timer = window.setTimeout(() => {
+      void generateCode({
+        payloadId,
+        input: currentDraft,
+        errorCorrectionLevel,
+        design,
+        logoAsset: logo?.renderAsset,
       })
-      .catch((error: unknown) => {
-        if (active) {
-          const details = toGenerationError(error);
-          setGeneration({ status: "error", requestKey, ...details });
-        }
-      });
-
+        .then((value) => {
+          if (active) {
+            setGeneration({ status: "ready", requestKey, value });
+          }
+        })
+        .catch((error: unknown) => {
+          if (active) {
+            const details = toGenerationError(error);
+            setGeneration({ status: "error", requestKey, ...details });
+          }
+        });
+    }, 80);
     return () => {
+      window.clearTimeout(timer);
       active = false;
     };
   }, [currentDraft, design, errorCorrectionLevel, logo, payloadId, requestKey]);
@@ -527,14 +531,17 @@ export function QrGenerateStudio({
             ) : null}
           </div>
         </section>
-        <a className="preview-jump" href="#qr-preview">
+        <MobileExport
+          anchor="qr-preview"
+          disabled={exporting !== null || currentGeneration.status !== "ready"}
+          download={() => void download("png")}
+        >
           {currentGeneration.status === "ready" ? (
             <span aria-hidden="true">
               <QrPreview rendered={currentGeneration.value.rendered} />
             </span>
           ) : null}
-          Preview &amp; export
-        </a>
+        </MobileExport>
         <div className="studio-pane studio-options">
           <div className="studio-editor-stack">
             <div className="print-reset">

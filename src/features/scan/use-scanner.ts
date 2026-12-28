@@ -5,7 +5,8 @@ import { captureFrame, scanImage } from "@/application/scan/read-image";
 import { scanFrame } from "@/composition/scan";
 
 type State =
-  | { kind: "idle" | "starting" | "camera" | "reading" }
+  | { kind: "idle" | "starting" | "reading" }
+  | { kind: "camera"; track: MediaStreamTrack }
   | { kind: "found"; result: ScanResult }
   | { kind: "error"; message: string };
 export function useScanner() {
@@ -49,7 +50,7 @@ export function useScanner() {
     const signal = begin();
     setState({ kind: "reading" });
     try {
-      const hit = await scanImage(file, scanFrame);
+      const hit = await scanImage(file, scanFrame, signal);
       finish(
         signal,
         hit?.value
@@ -66,7 +67,7 @@ export function useScanner() {
       });
     }
   }
-  async function start(id = device) {
+  async function start(id = "") {
     const signal = begin();
     setState({ kind: "starting" });
     try {
@@ -79,12 +80,14 @@ export function useScanner() {
         stream.getTracks().forEach((track) => track.stop());
         if (element?.srcObject === stream) element.srcObject = null;
       };
-      if (signal.aborted || !element) {
+      if (signal.aborted || !element || document.hidden) {
         release();
+        finish(signal, { kind: "idle" });
         return;
       }
       signal.addEventListener("abort", release, { once: true });
       const track = stream.getVideoTracks()[0];
+      if (!track || track.readyState === "ended") throw new Error("Missing video track");
       track.addEventListener(
         "ended",
         () =>
@@ -104,8 +107,10 @@ export function useScanner() {
       element.srcObject = stream;
       await element.play();
       if (signal.aborted) return;
-      setState({ kind: "camera" });
+      setState({ kind: "camera", track });
       const canvas = document.createElement("canvas");
+      let timer: number | undefined;
+      signal.addEventListener("abort", () => window.clearTimeout(timer), { once: true });
       const poll = async () => {
         if (signal.aborted) return;
         try {
@@ -115,7 +120,7 @@ export function useScanner() {
             finish(signal, { kind: "found", result: hit });
             return;
           }
-          if (!signal.aborted) window.setTimeout(poll, 320);
+          if (!signal.aborted) timer = window.setTimeout(poll, 320);
         } catch {
           finish(signal, { kind: "error", message: "Camera decoding failed. Try a saved image." });
         }

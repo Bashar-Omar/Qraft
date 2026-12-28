@@ -63,3 +63,13 @@
     border-radius: 18px;
   }
 }
+.privacy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  color: var(--positive);
+  text-decoration: underline;
+}
+.manual h2 + p {
+  margin-top: 16px;
+}

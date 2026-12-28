@@ -1,3 +1,4 @@
+import { CopyArtwork } from "./copy-artwork";
 import { PrintDialog } from "./print-dialog";
 import type { RenderedCode } from "@/core/code/render";
 import { Download, FolderOpen, Save } from "lucide-react";
@@ -103,6 +104,9 @@ export function ExportProjectPanel({
         </p>
       ) : null}
       <small>SVG scales freely. JPEG fills transparent areas with white.</small>
+      {code && (
+        <CopyArtwork code={code} size={rasterPixelSize} disabled={busy !== null || !canExport} />
+      )}
       {code && <PrintDialog code={code} disabled={busy !== null || !canExport} />}
       <div className="project-actions">
         <button

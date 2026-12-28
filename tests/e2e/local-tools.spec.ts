@@ -91,3 +91,82 @@ test("export a sheet and a barcode artboard at physical dimensions", async ({ pa
   const art = await PDFDocument.load(await download(page, /Download PDF/));
   expect(art.getPage(0).getWidth()).toBeCloseTo((100 * 72) / 25.4);
 });
+
+test("batch PDF paginates valid rows in CSV order on Letter paper", async ({ page }) => {
+  await page.goto("/batch");
+  const csv =
+    "name;url\nmissing;\n" +
+    Array.from({ length: 16 }, (_, i) => i + ";https://example.com/" + i).join("\n");
+  await page
+    .getByLabel("Choose CSV")
+    .setInputFiles({ name: "labels.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await expect(page.getByText("16 ready · 1 invalid")).toBeVisible();
+  await page.getByRole("combobox", { name: "Export format" }).selectOption("pdf");
+  await page.getByRole("combobox", { name: "Paper size" }).selectOption("Letter");
+  await expect(page.getByText(/2 pages ·/)).toBeVisible();
+  const pdf = await PDFDocument.load(await download(page, /Download PDF/));
+  expect(pdf.getPageCount()).toBe(2);
+  expect(pdf.getPage(1).getWidth()).toBeCloseTo(612);
+});
+
+test("a stopped camera cannot resume after a late permission grant", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+      value: () =>
+        new Promise<MediaStream>((resolve) => {
+          const stream = document.createElement("canvas").captureStream();
+          Object.defineProperty(window, "grantCamera", { value: () => resolve(stream) });
+          Object.defineProperty(window, "lateTrack", {
+            get: () => stream.getVideoTracks()[0].readyState,
+          });
+        }),
+    });
+  });
+  await page.goto("/scan");
+  await page.getByRole("button", { name: "Start camera" }).click();
+  await page.getByRole("button", { name: "Stop camera" }).click();
+  await page.evaluate(() => Reflect.get(window, "grantCamera")());
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, "lateTrack"))).toBe("ended");
+  await expect(page.getByRole("button", { name: "Start camera" })).toBeVisible();
+});
+
+test("copies local artwork and keeps a clipboard denial recoverable", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text: string) => {
+          if (!text.includes("<svg")) throw new Error("Expected SVG");
+        },
+        write: async (items: ClipboardItem[]) => {
+          await items[0].getType("image/png");
+          throw new DOMException("Denied", "NotAllowedError");
+        },
+      },
+    });
+  });
+  await page.goto("/generate");
+  await page.getByRole("button", { name: "Copy SVG" }).click();
+  await expect(page.getByText("SVG markup copied.")).toBeVisible();
+  await page.getByRole("button", { name: "Copy PNG" }).click();
+  await expect(page.getByText(/Clipboard unavailable/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download PNG" })).toBeEnabled();
+});
+
+test("paste a local QR image without navigating to its destination", async ({ page }) => {
+  await page.goto("/scan");
+  await page
+    .getByLabel("Scan image")
+    .setInputFiles({ name: "empty.png", mimeType: "image/png", buffer: Buffer.alloc(0) });
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+  await page.evaluate(async () => {
+    const png = await (await fetch("/samples/pure-mono.png")).blob();
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([png], "pasted.png", { type: "image/png" }));
+    document.dispatchEvent(new ClipboardEvent("paste", { clipboardData: transfer, bubbles: true }));
+  });
+  await expect(page.getByRole("link", { name: "Open destination" })).toHaveAttribute(
+    "href",
+    "https://example.com",
+  );
+  await expect(page).toHaveURL(/\/scan$/);
+});

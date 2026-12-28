@@ -21,6 +21,7 @@ export function GenerateStudio({ scanned }: { scanned?: string } = {}) {
   const [mode, setMode] = useState<StudioMode>(
     !scanned && params.get("mode") === "barcode" ? "barcode" : "qr",
   );
+  const [qrVisited, setQrVisited] = useState(mode === "qr");
   const [barcodeVisited, setBarcodeVisited] = useState(mode === "barcode");
   const [qrSeed, setQrSeed] = useState<ImportedQrProject | null>(null);
   const [barcodeSeed, setBarcodeSeed] = useState<ImportedBarcodeProject | null>(null);
@@ -37,6 +38,7 @@ export function GenerateStudio({ scanned }: { scanned?: string } = {}) {
   }, []);
 
   const openQr = useCallback((project?: ImportedQrProject) => {
+    setQrVisited(true);
     setMode("qr");
     if (project) {
       setQrSeed(project);
@@ -98,14 +100,16 @@ export function GenerateStudio({ scanned }: { scanned?: string } = {}) {
         id="qr-studio-panel"
         role="tabpanel"
       >
-        <QrGenerateStudio
-          initialType={type}
-          scanned={scanned}
-          initialDesign={preset?.design}
-          initialProject={qrSeed}
-          key={`qr-${qrRevision}`}
-          onOpenBarcodeProject={openBarcode}
-        />
+        {qrVisited && (
+          <QrGenerateStudio
+            initialType={type}
+            scanned={scanned}
+            initialDesign={preset?.design}
+            initialProject={qrSeed}
+            key={`qr-${qrRevision}`}
+            onOpenBarcodeProject={openBarcode}
+          />
+        )}
       </div>
 
       <div

@@ -18,12 +18,18 @@ export function captureFrame(source: HTMLVideoElement | ImageBitmap, canvas: HTM
   return canvas;
 }
 
-export async function scanImage(file: File, read: FrameReader<HTMLCanvasElement>) {
+export async function scanImage(
+  file: File,
+  read: FrameReader<HTMLCanvasElement>,
+  signal?: AbortSignal,
+) {
   if (!file.size || file.size > QR_LOGO_LIMITS.maxFileBytes) throw new Error("Image size");
   const bytes = new Uint8Array(await file.arrayBuffer());
+  signal?.throwIfAborted();
   const info = inspectQrLogoFileBytes(bytes, file.size);
   const bitmap = await createImageBitmap(new Blob([bytes], { type: info.mimeType }));
   try {
+    signal?.throwIfAborted();
     return await read(captureFrame(bitmap, document.createElement("canvas")));
   } finally {
     bitmap.close();

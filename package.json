@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/check-budgets.mjs",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
@@ -30,22 +30,23 @@
     "lucide-react": "1.96.0",
     "next": "16.5.3",
     "pdf-lib": "1.17.1",
-    "qr": "0.6.0",
+    "qr": "0.7.2",
     "qr-code-styling": "1.9.2",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "1.62.1",
-    "@tailwindcss/postcss": "4.3.3",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/node": "^24.0.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "19.2.7",
-    "eslint": "^9.0.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
+    "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
-    "prettier": "3.9.6",
-    "tailwindcss": "4.3.3",
+    "prettier": "3.10.3",
+    "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
-    "vitest": "4.1.12"
+    "vitest": "5.1.2"
   }
 }

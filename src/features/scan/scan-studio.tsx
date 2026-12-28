@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useEffectEvent } from "react";
 import dynamic from "next/dynamic";
 import { Camera, ImageUp, ScanLine, LockKeyhole } from "lucide-react";
 import { inspectPayload } from "@/application/inspect/inspect-payload";
 import { PayloadInspector } from "@/features/generator/components/payload-inspector";
+import { CameraLight } from "./camera-light";
 import { useScanner } from "./use-scanner";
 const Studio = dynamic(
   () => import("@/features/generator/components/generate-studio").then((m) => m.GenerateStudio),
@@ -15,6 +16,21 @@ export function ScanStudio() {
   const active = state.kind === "camera" || state.kind === "starting";
   const result = state.kind === "found" ? state.result : null;
   const inspection = result ? inspectPayload(result.value) : null;
+  const onPaste = useEffectEvent((event: ClipboardEvent) => {
+    if (edit) return;
+    const image = Array.from(event.clipboardData?.files ?? []).find((file) =>
+      file.type.startsWith("image/"),
+    );
+    if (image) {
+      event.preventDefault();
+      void upload(image);
+    }
+  });
+  useEffect(() => {
+    const handle = (event: ClipboardEvent) => onPaste(event);
+    document.addEventListener("paste", handle);
+    return () => document.removeEventListener("paste", handle);
+  }, []);
   if (edit && result)
     return (
       <div className="studio-page">
@@ -50,6 +66,7 @@ export function ScanStudio() {
                   Start camera
                 </button>
               )}
+              {state.kind === "camera" && <CameraLight key={state.track.id} track={state.track} />}
               <label className="button button--secondary file-action">
                 <ImageUp size={18} />
                 Choose image
@@ -65,7 +82,7 @@ export function ScanStudio() {
                 />
               </label>
             </div>
-            {devices.length > 1 && (
+            {state.kind === "camera" && devices.length > 1 && (
               <label className="work-field">
                 Camera
                 <select value={device} onChange={(e) => void start(e.target.value)}>
@@ -79,15 +96,15 @@ export function ScanStudio() {
             )}
             <small>PNG, JPEG or WebP · Up to 4 MiB · 4096 px per side</small>
           </div>
-          <div className="work-panel" aria-live="polite">
-            <h2>{result ? result.format : "Scan result"}</h2>
+          <div className="work-panel">
+            <h2 aria-live="polite">{result ? result.format : "Scan result"}</h2>
             {state.kind === "error" && <p role="alert">{state.message}</p>}
             {state.kind === "idle" && (
-              <p>Choose an image or start the camera. Keep all four edges in view.</p>
+              <p>Choose or paste an image, or start the camera. Keep all four edges in view.</p>
             )}
-            {state.kind === "reading" && <p>Reading image…</p>}
+            {state.kind === "reading" && <p role="status">Reading image…</p>}
             {active && (
-              <p>
+              <p role="status">
                 {state.kind === "starting" ? "Waiting for camera access…" : "Looking for a code…"}
               </p>
             )}
