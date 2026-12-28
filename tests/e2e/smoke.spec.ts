@@ -23,16 +23,14 @@ test("Core QR landing and Generate studio are reachable", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "Craft codes that work." })).toBeVisible();
   await expect(
-    page.getByLabel("Visual Studio status").getByText("04F / EXPERT CATALOG", { exact: true }),
+    page.getByLabel("Studio features").getByText("Private by design", { exact: true }),
   ).toBeVisible();
 
   await page.getByRole("link", { name: "Open code studio" }).click();
 
   await expect(page).toHaveURL(/\/generate$/);
   await expect(page.getByTestId("studio-shell")).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Build a code, not a compromise." }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Code studio" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Generated QR code preview" })).toBeVisible();
 });
 
@@ -522,4 +520,49 @@ test("theme selector persists the chosen preference", async ({ page }) => {
   await light.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(light).toHaveAttribute("aria-pressed", "true");
+});
+
+test("A sample opens in the studio and preview returns focus on Escape", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Explore styles" }).click();
+  await page.getByRole("button", { name: "Soft Mint" }).click();
+  await page.getByRole("link", { name: "Use this style" }).click();
+  await expect(page).toHaveURL(/generate\?preset=soft-mint$/);
+  await expect(page.getByRole("button", { name: "Soft Mint" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const enlarge = page.getByRole("button", { name: "Enlarge preview" });
+  await enlarge.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(enlarge).toBeFocused();
+  const qr = page.getByRole("tab", { name: "QR Studio" });
+  await qr.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Barcode Studio" })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(qr).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("button", { name: "Soft Mint" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+test("The barcode shortcut opens the catalog directly", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Open barcode studio" }).click();
+  await expect(page.getByRole("tab", { name: "Barcode Studio" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByRole("img", { name: "Generated Code 128 barcode preview" })).toBeVisible();
+});
+test("The Wi-Fi shortcut chooses the network editor and unknown types fall back to URL", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Join Wi-Fi" }).click();
+  await expect(page.getByLabel("Network name (SSID)")).toBeVisible();
+  await page.goto("/generate?type=unknown");
+  await expect(page.getByLabel("Destination", { exact: true })).toBeVisible();
 });

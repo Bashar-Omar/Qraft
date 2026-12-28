@@ -1,0 +1,335 @@
+.hero {
+  display: grid;
+  grid-template-columns: 1.06fr 1fr;
+  align-items: center;
+  min-height: clamp(540px, 46.5vw, 694px);
+  padding-block: 48px;
+}
+.hero-copy {
+  animation: arrive 0.55s ease-out;
+}
+.hero h1 {
+  font-size: clamp(64px, 7.1vw, 104px);
+  letter-spacing: -0.046em;
+  line-height: 0.995;
+  font-weight: 640;
+  margin-left: -0.045em;
+}
+.hero h1 span {
+  margin-left: 0.035em;
+  color: var(--mint);
+}
+.hero p,
+.spread p,
+.lesson p {
+  font-size: clamp(17px, 1.4vw, 21px);
+  margin: 26px 0 34px;
+  max-width: 25em;
+  letter-spacing: -0.018em;
+}
+.hero-object {
+  width: 92%;
+  aspect-ratio: 1;
+  justify-self: end;
+  background: url(/brand/glass.webp) center/contain no-repeat;
+  mix-blend-mode: multiply;
+  animation: arrive 0.8s cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+[data-theme="dark"] .hero-object {
+  background-image: url(/brand/night.webp);
+  mix-blend-mode: lighten;
+  mask-image: radial-gradient(ellipse 69% 68%, black 67%, transparent 95%);
+}
+.home-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.hero .button {
+  font-size: 16px;
+  min-height: 54px;
+  padding-inline: 24px;
+  gap: 14px;
+  border-radius: 16px;
+}
+.ts-button svg {
+  transition: transform 0.2s;
+}
+.ts-button:hover svg {
+  transform: translateX(3px);
+}
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 36px 0;
+  border-block: 1px solid var(--line);
+  gap: 20px;
+}
+.highlights > div {
+  align-content: start;
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+}
+.highlights svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.highlights h3 {
+  letter-spacing: -0.028em;
+  font-size: 17px;
+}
+.highlights p {
+  margin-top: 7px;
+  font-size: 14px;
+}
+.spread,
+.lesson {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9%;
+  align-items: center;
+  padding-block: clamp(72px, 9vw, 132px);
+}
+.spread .design-presets {
+  margin-bottom: 24px;
+}
+.sample-art {
+  background: var(--mist);
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.15;
+  border-radius: 30px;
+}
+.sample-art img {
+  width: 55%;
+  animation: arrive 0.35s ease-out;
+  border-radius: 14px;
+  box-shadow:
+    0 3px 6px #10221812,
+    0 30px 60px -15px #0b251e47;
+}
+.stock {
+  background: #162823;
+  color: white;
+}
+.stock p {
+  color: #bdccc6;
+}
+.stock .button {
+  background: white;
+  color: #101214;
+}
+.stock-label {
+  margin: auto;
+  width: 85%;
+  background: white;
+  color: #101214;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 7%;
+  gap: 24px;
+  box-shadow: 0 12px 28px #0003;
+  border-radius: 18px;
+  transform: rotate(-6deg);
+  font: 14px var(--mono);
+}
+.stock-label span:first-child {
+  font: 650 30px var(--font-geist-sans);
+  letter-spacing: -0.06em;
+}
+.lesson {
+  align-items: start;
+  border-bottom: 1px solid var(--line);
+  padding-block: 80px;
+}
+.lesson h3,
+summary {
+  font-size: 20px;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+.lesson a {
+  color: var(--positive);
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.lesson p {
+  font-size: 17px;
+  margin: 14px 0 22px;
+}
+.lesson dl div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 8px;
+}
+.lesson dt {
+  font-family: var(--mono);
+  font-size: 15px;
+}
+.lesson dd {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.lesson dl div + div,
+.lesson details + details {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+.lesson summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.lesson svg {
+  flex-shrink: 0;
+}
+.lesson [open] svg {
+  transform: rotate(45deg);
+}
+.closing {
+  padding-block: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+@media (max-width: 1100px) {
+  .highlights {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 28px;
+  }
+  .hero .button {
+    padding-inline: 16px;
+    font-size: 15px;
+    gap: 9px;
+  }
+  .spread {
+    gap: 5%;
+  }
+}
+@media (max-width: 850px) {
+  .hero {
+    grid-template-columns: 1.1fr 1fr;
+    min-height: auto;
+  }
+  .hero h1 {
+    font-size: 7.8vw;
+  }
+  .hero .button {
+    padding-inline: 12px;
+    min-height: 46px;
+    font-size: 14px;
+  }
+  .home-actions {
+    gap: 8px;
+  }
+  .hero p {
+    font-size: 16px;
+  }
+  .hero-object {
+    width: 100%;
+  }
+}
+@media (max-width: 720px) {
+  .hero,
+  .spread,
+  .lesson {
+    grid-template-columns: 1fr;
+    gap: 34px;
+    padding-block: 56px;
+  }
+  .hero {
+    text-align: center;
+    padding: 52px 0 24px;
+  }
+  .hero h1 {
+    font-size: clamp(49px, 14.9vw, 84px);
+  }
+  .hero p {
+    max-width: 24em;
+    margin: 22px auto 24px;
+    text-wrap: balance;
+  }
+  .home-actions {
+    justify-content: center;
+  }
+  .hero-object {
+    width: min(83%, 370px);
+    justify-self: center;
+  }
+  .highlights {
+    padding-block: 26px;
+    gap: 24px 12px;
+  }
+  .highlights > div {
+    align-content: start;
+    display: grid;
+    gap: 10px;
+  }
+  .highlights h3 {
+    font-size: 15px;
+  }
+  .highlights p {
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .highlights svg {
+    width: 23px;
+  }
+  .sample-art {
+    order: 2;
+    aspect-ratio: 1.32;
+  }
+  .stock-label {
+    margin-block: 16px;
+  }
+  .lesson dl div {
+    grid-template-columns: 105px minmax(0, 1fr);
+  }
+  .closing {
+    display: grid;
+    padding-block: 64px;
+  }
+  .lesson summary {
+    font-size: 17px;
+  }
+}
+@media (max-width: 370px) {
+  .hero .button {
+    font-size: 13px;
+    padding-inline: 9px;
+    gap: 5px;
+  }
+  .hero .button svg {
+    width: 15px;
+  }
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.shortcuts .button {
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+@media (max-width: 510px) {
+  .shortcuts {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 370px) {
+  .lesson dl div {
+    grid-template-columns: 1fr;
+  }
+}

@@ -30,10 +30,7 @@ export function BarcodeQualityPanel({
     >
       <div className="quality-assistant__heading">
         <div>
-          <span className="mono-label">
-            {rendererOnly ? "QUALITY / RENDERER BOUNDARY" : "QUALITY / INDEPENDENT DECODE"}
-          </span>
-          <strong id="barcode-quality-heading">Artifact verification</strong>
+          <strong id="barcode-quality-heading">Scan check</strong>
         </div>
         <span
           className={`quality-summary ${failed ? "quality-summary--risk" : "quality-summary--good"}`}
@@ -62,7 +59,7 @@ export function BarcodeQualityPanel({
               ? verification.note
               : failed
                 ? "Treat this artifact as unverified until the content or rendering is adjusted."
-                : "ZXing rasterizes and decodes Qraft's final SVG in-browser; it does not reuse BWIP's encoder."}
+                : "A separate decoder checks the generated image on your device."}
           </small>
         </div>
         {rendererOnly ? null : (
@@ -79,8 +76,8 @@ export function BarcodeQualityPanel({
 
       <p className="quality-assistant__disclaimer">
         {rendererOnly
-          ? "Renderer-backed support is explicit and narrower than independent scanner verification. Use a target-device test before production."
-          : "A software self-test is a regression signal, not print or scanner certification. Physical-device QA remains a release gate."}
+          ? "Test with your target scanner before printing."
+          : "Always check a printed sample with your target scanner."}
       </p>
     </section>
   );

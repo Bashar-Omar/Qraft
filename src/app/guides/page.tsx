@@ -1,58 +1,131 @@
-const guideGroups = [
+import Link from "next/link";
+import { ArrowRight, ScanLine, SwatchBook, Download, FolderOpen, ShieldCheck } from "lucide-react";
+import "./guides.css";
+export const metadata = { title: "Guides" };
+const guides = [
   {
-    title: "Architecture",
-    items: ["Ports & adapters", "Payload vs symbology", "Project file schema"],
-  },
-  {
-    title: "QR quality",
-    items: [
-      "Error correction",
-      "Quiet zones",
-      "Contrast & inversion",
-      "Logo safety",
-      "Local self-test",
+    id: "design",
+    title: "Design a QR code",
+    icon: SwatchBook,
+    steps: [
+      [
+        "Choose the scan action",
+        "Pick URL to open a page, Wi-Fi to share network details or Contact to save a vCard. Read the encoded content in the inspector before sharing.",
+      ],
+      [
+        "Style the pattern",
+        "Start with a preset. Modules are the small shapes that carry data. The eye frames and dots form the three large markers in the corners.",
+      ],
+      [
+        "Add a logo",
+        "Choose a PNG, JPEG or WebP file up to 4 MiB. Start with a small logo and apply the recommended correction settings. Check the preview for warnings.",
+      ],
     ],
   },
   {
-    title: "Print & export",
-    items: ["SVG / PNG / JPEG / WebP", "Portable .qraft.json", "Physical sizing", "Batch output"],
+    id: "quality",
+    title: "Check before printing",
+    icon: ScanLine,
+    steps: [
+      [
+        "Keep the border clear",
+        "Leave the blank border around a QR code intact. It should be at least four modules wide on every side. Keep text and graphics outside it.",
+      ],
+      [
+        "Check the background",
+        "Use a dark pattern on a light surface. For transparent codes, check the actual background in your layout.",
+      ],
+      [
+        "Run the self-test",
+        "Under Quality Assistant, select Run self-test. Qraft tries to read the rendered image locally. For barcodes, look for the self-test label. Render-only formats need a separate scanner.",
+      ],
+      [
+        "Print a proof",
+        "Try the final size, material, lighting and viewing distance. Scan from more than one device and confirm the result matches your content.",
+      ],
+    ],
+  },
+  {
+    id: "export",
+    title: "Export for print or screen",
+    icon: Download,
+    steps: [
+      [
+        "For print",
+        "Choose SVG for a scalable original. Keep the aspect ratio locked and check that your print software preserves the border.",
+      ],
+      [
+        "For screens",
+        "PNG keeps edges crisp. WebP supports transparency too. JPEG adds a white base behind transparent areas.",
+      ],
+      [
+        "Read the actual size",
+        "The size selector sets a target. Qraft fits whole pixels to the grid so the output may differ slightly. Check the dimensions beside the selector.",
+      ],
+    ],
+  },
+  {
+    id: "projects",
+    title: "Reuse a design",
+    icon: FolderOpen,
+    steps: [
+      [
+        "Save your starting point",
+        "In Export, choose Save .qraft.json. Your file includes content and design settings, including any embedded logo.",
+      ],
+      [
+        "Make a variation",
+        "Save your current work before choosing Open project. Pick your saved file, change its content, then run the self-test again. Save the variation under a different name.",
+      ],
+    ],
+  },
+  {
+    id: "privacy",
+    title: "Share safely",
+    icon: ShieldCheck,
+    steps: [
+      [
+        "Treat the code like its contents",
+        "Anyone with a copy can read the encoded data, including Wi-Fi credentials and contact details. Store project files accordingly.",
+      ],
+      [
+        "Review destinations",
+        "Qraft does not visit your link to generate the code. Verify the host in the payload inspector before opening or sharing it.",
+      ],
+    ],
   },
 ] as const;
-
 export default function GuidesPage() {
   return (
-    <section className="guides-page shell">
-      <div className="page-intro">
-        <span className="mono-label accent-marker">GUIDES / SYSTEM</span>
-        <h1>Technical depth without technical clutter.</h1>
-        <p>
-          The implementation decisions and quality gates are versioned under <code>/docs</code>.
-          Phase 1 proves the curated Core QR payload contract; Phase 2A adds the Qraft-owned design
-          model and browser-only designer adapter; Phase 2B adds explainable quality findings and an
-          independent local artifact self-test; Phase 2C adds local logo preparation and
-          occlusion/ECC guardrails; Phase 2D completes the Visual Studio with JPEG/WebP artifacts
-          and versioned portable project import/export. Phase 3A adds standards-backed vCard,
-          WhatsApp and geo URI payloads through the same codec/editor architecture. Phase 3B adds
-          RFC 5545 Event serialization, exact Raw payload encoding and the reusable local inspector
-          seam. Phase 3C completes payload breadth with curated App and Social link helpers, then
-          hardens the inspector with deterministic classification provenance, scheme/host metadata
-          and explicit web-only navigation that never auto-opens a destination.
-        </p>
-      </div>
-
-      <div className="guide-grid">
-        {guideGroups.map((group) => (
-          <article className="guide-card" key={group.title}>
-            <span className="mono-label">QRAFT / GUIDE SET</span>
-            <h2>{group.title}</h2>
-            <ul>
-              {group.items.map((item) => (
-                <li key={item}>{item}</li>
+    <article className="shell manual">
+      <h1>Studio guides.</h1>
+      <div className="manual-layout">
+        <aside aria-label="Guide sections">
+          {guides.map(({ id, icon: Icon, title }) => (
+            <a key={id} href={"#" + id}>
+              <Icon size={18} />
+              {title}
+            </a>
+          ))}
+        </aside>
+        <div>
+          {guides.map(({ id, title, steps }) => (
+            <section id={id} key={id}>
+              <h2>{title}</h2>
+              {steps.map(([heading, text]) => (
+                <div key={heading}>
+                  <h3>{heading}</h3>
+                  <p>{text}</p>
+                </div>
               ))}
-            </ul>
-          </article>
-        ))}
+            </section>
+          ))}
+          <Link className="button button--primary" href="/generate">
+            Open code studio
+            <ArrowRight size={18} />
+          </Link>
+        </div>
       </div>
-    </section>
+    </article>
   );
 }

@@ -59,7 +59,7 @@ function selfTestCopy(state: QualitySelfTestState): Readonly<{
 
   return {
     title: "Self-test not run",
-    detail: "Run an independent local decode on the exact current SVG before important use.",
+    detail: "Check if the generated image decodes to your content.",
     tone: "neutral",
   };
 }
@@ -89,7 +89,6 @@ export function QualityAssistant({ assessment, selfTest, onRunSelfTest }: Qualit
     >
       <div className="quality-assistant__heading">
         <div>
-          <span className="mono-label">QUALITY / HEURISTIC</span>
           <strong id="quality-heading">Quality Assistant</strong>
         </div>
         <span className={`quality-summary quality-summary--${summaryStatus}`}>
@@ -137,10 +136,7 @@ export function QualityAssistant({ assessment, selfTest, onRunSelfTest }: Qualit
           ))}
         </div>
       ) : (
-        <p className="quality-assistant__clear">
-          No deterministic risk finding is active for this design. That is guidance, not
-          certification.
-        </p>
+        <p className="quality-assistant__clear">No issues found in the design checks.</p>
       )}
 
       <div
@@ -164,8 +160,7 @@ export function QualityAssistant({ assessment, selfTest, onRunSelfTest }: Qualit
       </div>
 
       <p className="quality-assistant__disclaimer">
-        Qraft uses explainable heuristics and a synthetic local decode. It does not certify scan
-        reliability.
+        Always test a printed sample on your target devices.
       </p>
     </section>
   );

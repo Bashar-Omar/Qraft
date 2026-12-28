@@ -5,6 +5,7 @@ export const SITE = {
 } as const;
 
 export const PRIMARY_NAV = [
+  { href: "/", label: "Overview" },
   { href: "/generate", label: "Generate" },
   { href: "/scan", label: "Scan" },
   { href: "/batch", label: "Batch" },

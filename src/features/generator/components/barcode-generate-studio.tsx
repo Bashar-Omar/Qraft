@@ -1,4 +1,5 @@
 "use client";
+import { PreviewStage } from "./preview-stage";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -297,10 +298,7 @@ export function BarcodeGenerateStudio({
   return (
     <div className="studio-shell barcode-studio-shell" data-testid="barcode-studio-shell">
       <aside className="studio-pane studio-pane--types">
-        <div className="studio-pane__heading">
-          <span className="mono-label">TYPE</span>
-          <span className="phase-pill phase-pill--live">BARCODE</span>
-        </div>
+        <h2>Barcode catalog</h2>{" "}
         <BarcodeCatalogControls
           domain={catalogDomain}
           family={catalogFamily}
@@ -314,8 +312,8 @@ export function BarcodeGenerateStudio({
           resultCount={definitions.length}
           tier={catalogTier}
         />
-        <div className="type-list">
-          {definitions.map((item, index) => (
+        <div className="type-list studio-mobile-types">
+          {definitions.map((item) => (
             <button
               aria-pressed={symbology === item.id}
               className={symbology === item.id ? "type-row is-active" : "type-row"}
@@ -337,7 +335,6 @@ export function BarcodeGenerateStudio({
                   </span>
                 </span>
               </span>
-              <span className="type-row__index">{String(index + 1).padStart(2, "0")}</span>
             </button>
           ))}
           {definitions.length === 0 ? (
@@ -345,142 +342,122 @@ export function BarcodeGenerateStudio({
               No live barcode formats match this catalog filter.
             </div>
           ) : null}
-          <div className="barcode-catalog-note">
-            <span className="mono-label">SUPPORT MODEL</span>
-            <small>
-              Curated, allow-listed Expert, and deliberate Experimental formats share one
-              Qraft-owned catalog.
-            </small>
-          </div>
         </div>
       </aside>
-
-      <section className="studio-pane studio-pane--editor">
-        <div className="studio-pane__heading">
-          <span className="mono-label">CONTENT / {definition.label.toUpperCase()}</span>
-          <span className={`phase-pill phase-pill--${definition.tier}`}>
-            {definition.tier.toUpperCase()}
-          </span>
-        </div>
-
-        <BarcodeCatalogControls
-          className="barcode-catalog-controls--mobile"
-          domain={catalogDomain}
-          family={catalogFamily}
-          includeExperimental={includeExperimental}
-          onDomainChange={setCatalogDomain}
-          onFamilyChange={setCatalogFamily}
-          onIncludeExperimentalChange={setIncludeExperimental}
-          onQueryChange={setCatalogQuery}
-          onTierChange={setCatalogTier}
-          query={catalogQuery}
-          resultCount={definitions.length}
-          tier={catalogTier}
-        />
-        <div className="studio-mobile-types" aria-label="Barcode type">
-          {definitions.map((item) => (
-            <button
-              aria-pressed={symbology === item.id}
-              className={symbology === item.id ? "is-active" : ""}
-              key={item.id}
-              onClick={() => selectSymbology(item.id)}
-              type="button"
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="studio-editor-stack">
-          <div className="studio-field">
-            <label htmlFor="barcode-content">Barcode content</label>
-            <textarea
-              aria-invalid={currentGeneration.status === "error"}
-              id="barcode-content"
-              inputMode={inputPolicy.inputMode}
-              onChange={(event) =>
-                setDrafts((current) => ({ ...current, [symbology]: event.target.value }))
-              }
-              placeholder={inputPolicy.placeholder}
-              rows={inputPolicy.rows}
-              spellCheck={false}
-              value={payload}
-            />
-            <p className="studio-field__hint">{inputPolicy.hint}</p>
-            {currentGeneration.status === "ready" && currentGeneration.validation.checkDigit ? (
-              <p className="studio-field__success" role="status">
-                CHECK DIGIT · {currentGeneration.validation.checkDigit.digit} ·{" "}
-                {currentGeneration.validation.checkDigit.status.toUpperCase()} · ENCODED{" "}
-                {currentGeneration.validation.encodedPayload}
-              </p>
-            ) : null}
-            {currentGeneration.status === "error" ? (
-              <p className="studio-field__issue" role="status">
-                {currentGeneration.message}
-              </p>
-            ) : null}
+      <div className="studio-center">
+        <section className="studio-pane studio-pane--editor">
+          <div className="studio-pane__heading">
+            <h2>{definition.label}</h2>
+            <span className="tier">{definition.tier}</span>
           </div>
-
-          {definition.capabilities.humanReadableText ? (
-            <label className="studio-checkbox" htmlFor="barcode-hrt">
-              <input
-                checked={humanReadableText}
-                id="barcode-hrt"
-                onChange={(event) => setHumanReadableText(event.target.checked)}
-                type="checkbox"
+          <div className="studio-editor-stack">
+            <div className="studio-field">
+              <label htmlFor="barcode-content">Barcode content</label>
+              <textarea
+                aria-invalid={currentGeneration.status === "error"}
+                id="barcode-content"
+                inputMode={inputPolicy.inputMode}
+                onChange={(event) =>
+                  setDrafts((current) => ({ ...current, [symbology]: event.target.value }))
+                }
+                placeholder={inputPolicy.placeholder}
+                rows={inputPolicy.rows}
+                spellCheck={false}
+                value={payload}
               />
-              <span>
-                <strong>Human-readable text</strong>
-                <small>Render the encoded value below the bars. The code data is unchanged.</small>
-              </span>
-            </label>
+              <p className="studio-field__hint">{inputPolicy.hint}</p>
+              {currentGeneration.status === "ready" && currentGeneration.validation.checkDigit ? (
+                <p className="studio-field__success" role="status">
+                  CHECK DIGIT · {currentGeneration.validation.checkDigit.digit} ·{" "}
+                  {currentGeneration.validation.checkDigit.status.toUpperCase()} · ENCODED{" "}
+                  {currentGeneration.validation.encodedPayload}
+                </p>
+              ) : null}
+              {currentGeneration.status === "error" ? (
+                <p className="studio-field__issue" role="status">
+                  {currentGeneration.message}
+                </p>
+              ) : null}
+            </div>
+
+            {definition.capabilities.humanReadableText ? (
+              <label className="studio-checkbox" htmlFor="barcode-hrt">
+                <input
+                  checked={humanReadableText}
+                  id="barcode-hrt"
+                  onChange={(event) => setHumanReadableText(event.target.checked)}
+                  type="checkbox"
+                />
+                <span>
+                  <strong>Human-readable text</strong>
+                  <small>
+                    Render the encoded value below the bars. The code data is unchanged.
+                  </small>
+                </span>
+              </label>
+            ) : null}
+
+            <div className="barcode-capability-card" aria-label="Barcode capabilities">
+              <div>
+                <h2>Format details</h2>{" "}
+              </div>
+              <div className="barcode-capability-grid">
+                <span>VECTOR · {definition.capabilities.vector ? "YES" : "NO"}</span>
+                <span>RASTER · {definition.capabilities.raster ? "YES" : "NO"}</span>
+                <span>HRT · {definition.capabilities.humanReadableText ? "YES" : "NO"}</span>
+                <span>LOGO · {definition.capabilities.logo ? "YES" : "NO"}</span>
+                <span>GRADIENT · {definition.capabilities.gradient ? "YES" : "NO"}</span>
+                <span>QUIET ZONE · {definition.capabilities.quietZone ? "YES" : "NO"}</span>
+                <span>
+                  SELF TEST ·{" "}
+                  {definition.verification.artifactSelfTest === "independent" ? "YES" : "NO"}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div className="studio-diagnostics">
+          {currentGeneration.status === "ready" ? (
+            <>
+              <details className="symbol-info">
+                <summary>Code specifications</summary>
+                <div className="preview-meta">
+                  <span>FORMAT</span>
+                  <strong>{definition.label.toUpperCase()} / BWIP</strong>
+                  <span>GEOMETRY</span>
+                  <strong>
+                    {currentGeneration.rendered.width} × {currentGeneration.rendered.height}
+                  </strong>
+                  <span>HRT</span>
+                  <strong>
+                    {currentGeneration.rendered.metadata.humanReadableText ? "ON" : "OFF"}
+                  </strong>
+                  <span>QUIET ZONE</span>
+                  <strong>{formatQuietZone(currentGeneration.rendered)}</strong>
+                  <span>DATA</span>
+                  <strong>{currentGeneration.rendered.metadata.payloadBytes} BYTES</strong>
+                  <span>SUPPORT</span>
+                  <strong>{definition.tier.toUpperCase()}</strong>
+                  <span>VERIFY</span>
+                  <strong>
+                    {definition.verification.artifactSelfTest === "independent"
+                      ? "ZXING SELF-TEST"
+                      : "RENDER ONLY"}
+                  </strong>
+                </div>
+              </details>
+              <BarcodeQualityPanel
+                onRunSelfTest={() => void runSelfTest()}
+                selfTest={currentSelfTest}
+                verification={definition.verification}
+              />
+            </>
           ) : null}
-
-          <div className="barcode-capability-card" aria-label="Barcode capabilities">
-            <div>
-              <span className="mono-label">CAPABILITIES / REGISTRY</span>
-              <strong>Only valid controls are exposed.</strong>
-            </div>
-            <div className="barcode-capability-grid">
-              <span>VECTOR · {definition.capabilities.vector ? "YES" : "NO"}</span>
-              <span>RASTER · {definition.capabilities.raster ? "YES" : "NO"}</span>
-              <span>HRT · {definition.capabilities.humanReadableText ? "YES" : "NO"}</span>
-              <span>LOGO · {definition.capabilities.logo ? "YES" : "NO"}</span>
-              <span>GRADIENT · {definition.capabilities.gradient ? "YES" : "NO"}</span>
-              <span>QUIET ZONE · {definition.capabilities.quietZone ? "YES" : "NO"}</span>
-              <span>
-                SELF TEST ·{" "}
-                {definition.verification.artifactSelfTest === "independent" ? "YES" : "NO"}
-              </span>
-            </div>
-          </div>
-
-          <div className="studio-safety-card">
-            <div>
-              <span className="mono-label">STANDARDS GUARDRAIL</span>
-              <strong>Renderer breadth does not equal product support.</strong>
-            </div>
-            <ul>
-              <li>Qraft-owned input validation</li>
-              <li>Vendor-isolated BWIP adapter</li>
-              <li>Validated canonical SVG geometry</li>
-              <li>
-                {definition.verification.artifactSelfTest === "independent"
-                  ? "Independent ZXing artifact self-test"
-                  : "Explicit renderer-only verification label"}
-              </li>
-            </ul>
-          </div>
         </div>
-      </section>
-
+      </div>
       <aside className="studio-pane studio-pane--preview">
-        <div className="studio-pane__heading">
-          <span className="mono-label">LIVE PREVIEW</span>
-          <span className="local-pill">LOCAL</span>
-        </div>
-
-        <div className="preview-stage" aria-busy={currentGeneration.status === "waiting"}>
+        <PreviewStage id="barcode-preview" status={currentGeneration.status}>
           {currentGeneration.status === "ready" ? (
             <BarcodePreview label={definition.label} rendered={currentGeneration.rendered} />
           ) : currentGeneration.status === "error" ? (
@@ -491,42 +468,7 @@ export function BarcodeGenerateStudio({
           ) : (
             <div className="preview-pending">Generating…</div>
           )}
-        </div>
-
-        {currentGeneration.status === "ready" ? (
-          <>
-            <div className="preview-meta">
-              <span>FORMAT</span>
-              <strong>{definition.label.toUpperCase()} / BWIP</strong>
-              <span>GEOMETRY</span>
-              <strong>
-                {currentGeneration.rendered.width} × {currentGeneration.rendered.height}
-              </strong>
-              <span>HRT</span>
-              <strong>
-                {currentGeneration.rendered.metadata.humanReadableText ? "ON" : "OFF"}
-              </strong>
-              <span>QUIET ZONE</span>
-              <strong>{formatQuietZone(currentGeneration.rendered)}</strong>
-              <span>DATA</span>
-              <strong>{currentGeneration.rendered.metadata.payloadBytes} BYTES</strong>
-              <span>SUPPORT</span>
-              <strong>{definition.tier.toUpperCase()}</strong>
-              <span>VERIFY</span>
-              <strong>
-                {definition.verification.artifactSelfTest === "independent"
-                  ? "ZXING SELF-TEST"
-                  : "RENDER ONLY"}
-              </strong>
-            </div>
-            <BarcodeQualityPanel
-              onRunSelfTest={() => void runSelfTest()}
-              selfTest={currentSelfTest}
-              verification={definition.verification}
-            />
-          </>
-        ) : null}
-
+        </PreviewStage>
         <ExportProjectPanel
           actualRasterDimensions={actualRasterDimensions}
           busy={exporting}
