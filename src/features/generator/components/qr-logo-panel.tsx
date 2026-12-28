@@ -52,14 +52,7 @@ export function QrLogoPanel({
 
   return (
     <section className="logo-panel" aria-labelledby="logo-heading">
-      <div className="logo-panel__heading">
-        <div>
-          <span className="mono-label">STYLE / LOCAL LOGO</span>
-          <h2 id="logo-heading">Brand the center</h2>
-        </div>
-        <span className="local-pill">LOCAL ONLY</span>
-      </div>
-
+      <h2 id="logo-heading">Center logo</h2>{" "}
       <label className={preparing ? "logo-upload is-busy" : "logo-upload"}>
         <span>
           <strong>{asset ? "Replace logo" : "Choose logo"}</strong>
@@ -76,9 +69,7 @@ export function QrLogoPanel({
           {preparing ? "Preparing…" : asset ? "Replace" : "Choose file"}
         </span>
       </label>
-
       {issue ? <p className="logo-panel__issue">{issue}</p> : null}
-
       {asset ? (
         <>
           <div className="logo-asset-meta" aria-label="Selected logo details">
@@ -157,17 +148,11 @@ export function QrLogoPanel({
           </button>
 
           <p className="logo-panel__note">
-            Current ECC: <strong>{errorCorrectionLevel}</strong>. Qraft clears center modules
-            through the designer adapter, estimates occlusion separately, and keeps the final SVG
-            self-contained for export and local self-test.
+            Current correction level is {errorCorrectionLevel}. Test your code again after adjusting
+            the logo.
           </p>
         </>
-      ) : (
-        <p className="logo-panel__note">
-          Raster logos are decoded and re-encoded locally before rendering. SVG uploads are rejected
-          in this phase rather than injecting untrusted markup into the QR artifact.
-        </p>
-      )}
+      ) : null}
     </section>
   );
 }

@@ -1,4 +1,6 @@
 "use client";
+import { PayloadIcon } from "./payload-icon";
+import { PreviewStage } from "./preview-stage";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -124,13 +126,23 @@ function toGenerationError(
 }
 
 type QrGenerateStudioProps = Readonly<{
+  initialType?: string | null;
+  initialDesign?: QraftQrDesign;
   initialProject?: ImportedQrProject | null;
   onOpenBarcodeProject(project: ImportedBarcodeProject): void;
 }>;
 
-export function QrGenerateStudio({ initialProject, onOpenBarcodeProject }: QrGenerateStudioProps) {
+export function QrGenerateStudio({
+  initialType,
+  initialDesign,
+  initialProject,
+  onOpenBarcodeProject,
+}: QrGenerateStudioProps) {
   const definitions = useMemo(() => payloadRegistry.list(), []);
-  const [payloadId, setPayloadId] = useState<PayloadId>(initialProject?.payloadId ?? "url");
+  const [payloadId, setPayloadId] = useState<PayloadId>(
+    () =>
+      initialProject?.payloadId ?? definitions.find((item) => item.id === initialType)?.id ?? "url",
+  );
   const [drafts, setDrafts] = useState<Record<PayloadId, unknown>>(() => ({
     ...createInitialDrafts(definitions),
     ...(initialProject ? { [initialProject.payloadId]: initialProject.input } : {}),
@@ -138,7 +150,9 @@ export function QrGenerateStudio({ initialProject, onOpenBarcodeProject }: QrGen
   const [errorCorrectionLevel, setErrorCorrectionLevel] = useState<QrErrorCorrectionLevel>(
     initialProject?.errorCorrectionLevel ?? "M",
   );
-  const [design, setDesign] = useState<QraftQrDesign>(initialProject?.design ?? DEFAULT_QR_DESIGN);
+  const [design, setDesign] = useState<QraftQrDesign>(
+    initialProject?.design ?? initialDesign ?? DEFAULT_QR_DESIGN,
+  );
   const [logo, setLogo] = useState<SelectedLogo | null>(() =>
     initialProject?.logo
       ? createImportedSelectedLogo(
@@ -474,133 +488,129 @@ export function QrGenerateStudio({ initialProject, onOpenBarcodeProject }: QrGen
   return (
     <div className="studio-shell">
       <aside className="studio-pane studio-pane--types">
-        <div className="studio-pane__heading">
-          <span className="mono-label">TYPE</span>
-          <span className="phase-pill">CORE QR</span>
-        </div>
-        <div className="type-list">
-          {definitions.map((definition, index) => (
-            <button
-              aria-pressed={payloadId === definition.id}
-              className={payloadId === definition.id ? "type-row is-active" : "type-row"}
-              key={definition.id}
-              onClick={() => selectPayload(definition.id)}
-              type="button"
-            >
-              <span>
-                <strong>{definition.label}</strong>
-                <small>{definition.description}</small>
-              </span>
-              <span className="type-row__index">{String(index + 1).padStart(2, "0")}</span>
-            </button>
-          ))}
-          <div
-            className="type-row type-row--locked"
-            aria-label="Quality Assistant and local logo safety are active"
-          >
-            <span>
-              <strong>Logo · Quality</strong>
-              <small>Local logo guardrails + self-test are active.</small>
-            </span>
-            <span className="type-row__index">LIVE</span>
-          </div>
-        </div>
-      </aside>
-
-      <section className="studio-pane studio-pane--editor">
-        <div className="studio-pane__heading">
-          <span className="mono-label">CONTENT / {payloadId.toUpperCase()}</span>
-          <span className="phase-pill phase-pill--live">LIVE</span>
-        </div>
-
-        <div className="studio-mobile-types" aria-label="Payload type">
+        <h2>Content type</h2>
+        <div className="type-list studio-mobile-types" aria-label="Payload type">
           {definitions.map((definition) => (
             <button
               aria-pressed={payloadId === definition.id}
-              className={payloadId === definition.id ? "is-active" : ""}
+              className="type-row"
               key={definition.id}
               onClick={() => selectPayload(definition.id)}
               type="button"
+              title={definition.description}
             >
+              <PayloadIcon id={definition.id} />
               {definition.label}
             </button>
           ))}
         </div>
+      </aside>
+      <div className="studio-center">
+        <section className="studio-pane studio-pane--editor">
+          <h2>{payloadRegistry.get(payloadId).label} content</h2>
+          <div className="studio-editor-stack">
+            <PayloadEditor
+              issues={fieldIssues}
+              onChange={updateDraft}
+              renderContext={{ symbology: "qr", qrErrorCorrectionLevel: errorCorrectionLevel }}
+              value={currentDraft}
+            />
 
-        <div className="studio-editor-stack">
-          <PayloadEditor
-            issues={fieldIssues}
-            onChange={updateDraft}
-            renderContext={{ symbology: "qr", qrErrorCorrectionLevel: errorCorrectionLevel }}
-            value={currentDraft}
-          />
-
-          {payloadNotice ? (
-            <div className="studio-inline-note" role="status">
-              <span className="mono-label">NORMALIZED</span>
-              <p>{payloadNotice}</p>
-            </div>
+            {payloadNotice ? (
+              <div className="studio-inline-note" role="status">
+                <span className="mono-label">NORMALIZED</span>
+                <p>{payloadNotice}</p>
+              </div>
+            ) : null}
+          </div>
+        </section>
+        <a className="preview-jump" href="#qr-preview">
+          {currentGeneration.status === "ready" ? (
+            <span aria-hidden="true">
+              <QrPreview rendered={currentGeneration.value.rendered} />
+            </span>
           ) : null}
+          Preview &amp; export
+        </a>
+        <div className="studio-pane studio-options">
+          <div className="studio-editor-stack">
+            <QrDesignPanel onChange={setDesign} value={design} />
 
-          <QrDesignPanel onChange={setDesign} value={design} />
+            <QrLogoPanel
+              asset={logo?.panelAsset ?? null}
+              config={design.logo}
+              errorCorrectionLevel={errorCorrectionLevel}
+              issue={logoIssue}
+              onApplyConservative={applyConservativeLogoSettings}
+              onChangeConfig={updateLogoConfig}
+              onChooseFile={(file) => void chooseLogo(file)}
+              onRemove={removeLogo}
+              preparing={logoPreparing}
+            />
 
-          <QrLogoPanel
-            asset={logo?.panelAsset ?? null}
-            config={design.logo}
-            errorCorrectionLevel={errorCorrectionLevel}
-            issue={logoIssue}
-            onApplyConservative={applyConservativeLogoSettings}
-            onChangeConfig={updateLogoConfig}
-            onChooseFile={(file) => void chooseLogo(file)}
-            onRemove={removeLogo}
-            preparing={logoPreparing}
-          />
-
-          <fieldset className="ecc-control">
-            <legend>Error correction</legend>
-            <div className="ecc-grid">
-              {ECC_OPTIONS.map((option) => (
-                <button
-                  aria-pressed={errorCorrectionLevel === option.id}
-                  className={errorCorrectionLevel === option.id ? "is-active" : ""}
-                  key={option.id}
-                  onClick={() => setErrorCorrectionLevel(option.id)}
-                  type="button"
-                >
-                  <span>{option.id}</span>
-                  <strong>{option.label}</strong>
-                  <small>{option.recovery}</small>
-                </button>
-              ))}
-            </div>
-            <p>
-              Medium is the safe default. Higher recovery increases symbol density for the same
-              payload.
-            </p>
-          </fieldset>
-
-          <div className="studio-safety-card">
-            <div>
-              <span className="mono-label">DESIGN GUARDRAIL</span>
-              <strong>Styling without giving up the baseline.</strong>
-            </div>
-            <ul>
-              <li>4-module quiet zone</li>
-              <li>Contrast + inversion checks</li>
-              <li>Logo occlusion + ECC guidance</li>
-              <li>Independent final-artifact self-test</li>
-            </ul>
+            <fieldset className="ecc-control">
+              <legend>Error correction</legend>
+              <div className="ecc-grid">
+                {ECC_OPTIONS.map((option) => (
+                  <button
+                    aria-pressed={errorCorrectionLevel === option.id}
+                    className={errorCorrectionLevel === option.id ? "is-active" : ""}
+                    key={option.id}
+                    onClick={() => setErrorCorrectionLevel(option.id)}
+                    type="button"
+                  >
+                    <span>{option.id}</span>
+                    <strong>{option.label}</strong>
+                    <small>{option.recovery}</small>
+                  </button>
+                ))}
+              </div>
+              <p>
+                Medium is the safe default. Higher recovery increases symbol density for the same
+                payload.
+              </p>
+            </fieldset>
           </div>
         </div>
-      </section>
+        <div className="studio-diagnostics">
+          {currentGeneration.status === "ready" ? (
+            <>
+              <details className="symbol-info">
+                <summary>Code specifications</summary>
+                <div className="preview-meta">
+                  <span>FORMAT</span>
+                  <strong>
+                    {currentGeneration.value.rendered.metadata.rendererId === "designer-qr"
+                      ? "QR / DESIGNER"
+                      : "QR / STANDARD"}
+                  </strong>
+                  <span>VERSION</span>
+                  <strong>V{currentGeneration.value.rendered.metadata.version}</strong>
+                  <span>ECC</span>
+                  <strong>{currentGeneration.value.rendered.metadata.errorCorrectionLevel}</strong>
+                  <span>QUIET ZONE</span>
+                  <strong>
+                    {currentGeneration.value.rendered.metadata.quietZoneModules} MODULES
+                  </strong>
+                  <span>DATA</span>
+                  <strong>{currentGeneration.value.rendered.metadata.payloadBytes} BYTES</strong>
+                </div>
+              </details>
+              {qualityAssessment ? (
+                <QualityAssistant
+                  assessment={qualityAssessment}
+                  onRunSelfTest={() => void runSelfTest()}
+                  selfTest={currentSelfTest}
+                />
+              ) : null}
 
-      <aside className="studio-pane studio-pane--preview">
-        <div className="studio-pane__heading">
-          <span className="mono-label">LIVE PREVIEW</span>
-          <span className="local-pill">LOCAL</span>
+              {payloadInspection ? <PayloadInspector result={payloadInspection} /> : null}
+            </>
+          ) : null}
         </div>
-
-        <div className="preview-stage" aria-busy={currentGeneration.status === "waiting"}>
+      </div>
+      <aside className="studio-pane studio-pane--preview">
+        <PreviewStage id="qr-preview" status={currentGeneration.status}>
           {currentGeneration.status === "ready" ? (
             <QrPreview rendered={currentGeneration.value.rendered} />
           ) : currentGeneration.status === "error" ? (
@@ -611,39 +621,16 @@ export function QrGenerateStudio({ initialProject, onOpenBarcodeProject }: QrGen
           ) : (
             <div className="preview-pending">Generating…</div>
           )}
-        </div>
-
-        {currentGeneration.status === "ready" ? (
-          <>
-            <div className="preview-meta">
-              <span>FORMAT</span>
-              <strong>
-                {currentGeneration.value.rendered.metadata.rendererId === "designer-qr"
-                  ? "QR / DESIGNER"
-                  : "QR / STANDARD"}
-              </strong>
-              <span>VERSION</span>
-              <strong>V{currentGeneration.value.rendered.metadata.version}</strong>
-              <span>ECC</span>
-              <strong>{currentGeneration.value.rendered.metadata.errorCorrectionLevel}</strong>
-              <span>QUIET ZONE</span>
-              <strong>{currentGeneration.value.rendered.metadata.quietZoneModules} MODULES</strong>
-              <span>DATA</span>
-              <strong>{currentGeneration.value.rendered.metadata.payloadBytes} BYTES</strong>
-            </div>
-
-            {qualityAssessment ? (
-              <QualityAssistant
-                assessment={qualityAssessment}
-                onRunSelfTest={() => void runSelfTest()}
-                selfTest={currentSelfTest}
-              />
-            ) : null}
-
-            {payloadInspection ? <PayloadInspector result={payloadInspection} /> : null}
-          </>
+        </PreviewStage>
+        {qualityAssessment ? (
+          <a
+            className={"check-link check-link--" + qualityAssessment.status}
+            href="#quality-heading"
+          >
+            {qualityAssessment.status === "good" ? "View quality checks" : "Review design warnings"}{" "}
+            <span aria-hidden="true">↓</span>
+          </a>
         ) : null}
-
         <ExportProjectPanel
           actualRasterDimensions={actualRasterDimensions}
           busy={exporting}

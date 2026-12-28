@@ -1,11 +1,9 @@
 import Link from "next/link";
-
 export default function NotFound() {
   return (
-    <section className="placeholder-page shell">
-      <span className="mono-label accent-marker">404 / NOT FOUND</span>
-      <h1>This code path does not exist.</h1>
-      <p>The route may have moved, or it may belong to a later Qraft phase.</p>
+    <section className="shell message-page">
+      <h1>Page not found.</h1>
+      <p>This link may be out of date. Head back to Qraft to create a code or browse the guides.</p>
       <Link className="button button--primary" href="/">
         Return home
       </Link>

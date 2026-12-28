@@ -25,8 +25,7 @@ export function UrlEditor({ value, issues, onChange }: PayloadEditorProps) {
         value={draft}
       />
       <p className="studio-field__hint" id="payload-url-hint">
-        Missing schemes are normalized to https://. Qraft never fetches the destination to generate
-        a code.
+        We add https:// if needed. Your link stays on this device.
       </p>
       <p className="studio-field__issue" id="payload-url-issue" role="status">
         {issue ?? ""}

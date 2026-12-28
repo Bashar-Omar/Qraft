@@ -1,5 +1,6 @@
 "use client";
 
+import { Moon, Sun, Monitor } from "lucide-react";
 import { useEffect, useSyncExternalStore } from "react";
 
 import {
@@ -10,6 +11,7 @@ import {
   type ThemePreference,
 } from "@/core/theme/theme";
 
+const icons = { light: Sun, dark: Moon, system: Monitor };
 const STORAGE_KEY = "qraft-theme";
 const THEME_CHANGE_EVENT = "qraft:theme-preference-change";
 
@@ -108,17 +110,22 @@ export function ThemeToggle() {
 
   return (
     <div className="theme-toggle" aria-label="Color theme">
-      {THEME_PREFERENCES.map((theme) => (
-        <button
-          aria-pressed={preference === theme}
-          className="theme-toggle__option"
-          key={theme}
-          onClick={() => selectPreference(theme)}
-          type="button"
-        >
-          {theme}
-        </button>
-      ))}
+      {THEME_PREFERENCES.map((theme) => {
+        const Icon = icons[theme];
+        return (
+          <button
+            aria-label={theme}
+            title={theme}
+            aria-pressed={preference === theme}
+            className="theme-toggle__option"
+            key={theme}
+            onClick={() => selectPreference(theme)}
+            type="button"
+          >
+            <Icon size={16} aria-hidden="true" />
+          </button>
+        );
+      })}
     </div>
   );
 }

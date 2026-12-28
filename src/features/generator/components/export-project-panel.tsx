@@ -1,3 +1,5 @@
+import { Download, FolderOpen, Save } from "lucide-react";
+import { useId } from "react";
 import type { ChangeEvent } from "react";
 
 import {
@@ -42,23 +44,17 @@ export function ExportProjectPanel({
     }
   };
 
+  const headingId = useId();
   return (
-    <section className="export-studio" aria-labelledby="export-studio-heading">
-      <div className="export-studio__heading">
-        <div>
-          <span className="mono-label">EXPORT / PORTABLE PROJECT</span>
-          <h2 id="export-studio-heading">Take the artifact with you.</h2>
-        </div>
-        <span className="local-pill">LOCAL</span>
-      </div>
-
+    <section className="export-studio" aria-labelledby={headingId}>
+      <h2 id={headingId}>Export</h2>
       <label className="export-size-field">
         <span>
-          <strong>Raster target</strong>
+          <strong>Target size</strong>
           <small>
             {canExport && actualRasterDimensions
-              ? `Current artifact: ${actualRasterDimensions.width} × ${actualRasterDimensions.height}px.`
-              : "Aspect ratio and crisp code geometry are preserved automatically."}
+              ? `Output  ${actualRasterDimensions.width} × ${actualRasterDimensions.height} px`
+              : "Check your content first."}
           </small>
         </span>
         <select
@@ -76,55 +72,33 @@ export function ExportProjectPanel({
           ))}
         </select>
       </label>
-
       <div className="export-format-grid" aria-label="Download format">
-        <button
-          className="button button--primary"
-          disabled={busy !== null || !canExport}
-          onClick={() => onDownload("svg")}
-          type="button"
-        >
-          {busy === "svg" ? "Preparing SVG…" : "Download SVG"}
-        </button>
-        <button
-          className="button button--secondary"
-          disabled={busy !== null || !canExport}
-          onClick={() => onDownload("png")}
-          type="button"
-        >
-          {busy === "png" ? "Preparing PNG…" : "Download PNG"}
-        </button>
-        <button
-          className="button button--secondary"
-          disabled={busy !== null || !canExport}
-          onClick={() => onDownload("jpeg")}
-          type="button"
-        >
-          {busy === "jpeg" ? "Preparing JPEG…" : "Download JPEG"}
-        </button>
-        <button
-          className="button button--secondary"
-          disabled={busy !== null || !canExport}
-          onClick={() => onDownload("webp")}
-          type="button"
-        >
-          {busy === "webp" ? "Preparing WebP…" : "Download WebP"}
-        </button>
+        {(["svg", "png", "jpeg", "webp"] as const).map((format) => (
+          <button
+            key={format}
+            className={format === "svg" ? "button button--primary" : "button button--secondary"}
+            disabled={busy !== null || !canExport}
+            aria-label={"Download " + format.toUpperCase()}
+            onClick={() => onDownload(format)}
+            type="button"
+          >
+            {busy === format ? (
+              "…"
+            ) : (
+              <>
+                <Download size={15} aria-hidden />
+                {format.toUpperCase()}
+              </>
+            )}
+          </button>
+        ))}
       </div>
-
       {!canExport ? (
         <p className="export-studio__note export-studio__note--attention">
-          Fix the current content to export or save it. You can still open a valid `.qraft.json`
-          project locally.
+          Check your content to enable downloads. You can still open a saved project locally.
         </p>
       ) : null}
-
-      <p className="export-studio__note">
-        SVG stays vector. PNG/WebP preserve transparency. JPEG always receives a solid white base if
-        the current design is transparent. Unsupported browser encoders fail instead of silently
-        downloading a PNG with the wrong extension.
-      </p>
-
+      <small>SVG scales freely. JPEG fills transparent areas with white.</small>
       <div className="project-actions">
         <button
           className="button button--secondary"
@@ -132,7 +106,7 @@ export function ExportProjectPanel({
           onClick={onSaveProject}
           type="button"
         >
-          {busy === "project" ? "Saving project…" : "Save .qraft.json"}
+          <Save size={16} /> {busy === "project" ? "Saving project…" : "Save .qraft.json"}
         </button>
         <label
           className={
@@ -146,16 +120,10 @@ export function ExportProjectPanel({
             onChange={chooseProject}
             type="file"
           />
-          {busy === "import" ? "Opening project…" : "Open project"}
+          <FolderOpen size={16} /> {busy === "import" ? "Opening project…" : "Open project"}
         </label>
       </div>
-
-      <p className="export-studio__note">
-        Project files are versioned, validated into fresh Qraft domain objects and stay local. A
-        normalized logo can be embedded within a bounded project file so branded projects remain
-        portable without an account.
-      </p>
-
+      <small>Project files include your content. Keep them private.</small>{" "}
       {projectNotice ? <p className="project-notice">{projectNotice}</p> : null}
       {exportIssue ? (
         <p className="export-issue" role="alert">

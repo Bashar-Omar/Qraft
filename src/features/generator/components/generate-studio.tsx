@@ -1,5 +1,8 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
+import { Barcode, QrCode, LockKeyhole } from "lucide-react";
+import { QR_DESIGN_PRESETS } from "@/core/design/presets";
 import { useCallback, useState } from "react";
 
 import type {
@@ -12,8 +15,11 @@ import { QrGenerateStudio } from "@/features/generator/components/qr-generate-st
 type StudioMode = "qr" | "barcode";
 
 export function GenerateStudio() {
-  const [mode, setMode] = useState<StudioMode>("qr");
-  const [barcodeVisited, setBarcodeVisited] = useState(false);
+  const params = useSearchParams();
+  const type = params.get("type");
+  const preset = QR_DESIGN_PRESETS.find((item) => item.id === params.get("preset"));
+  const [mode, setMode] = useState<StudioMode>(params.get("mode") === "barcode" ? "barcode" : "qr");
+  const [barcodeVisited, setBarcodeVisited] = useState(mode === "barcode");
   const [qrSeed, setQrSeed] = useState<ImportedQrProject | null>(null);
   const [barcodeSeed, setBarcodeSeed] = useState<ImportedBarcodeProject | null>(null);
   const [qrRevision, setQrRevision] = useState(0);
@@ -38,33 +44,52 @@ export function GenerateStudio() {
 
   return (
     <div className="generate-workspace" data-testid="studio-shell">
-      <div className="studio-mode-switch" role="tablist" aria-label="Generate workspace">
-        <button
-          aria-controls="qr-studio-panel"
-          aria-selected={mode === "qr"}
-          className={mode === "qr" ? "is-active" : ""}
-          id="qr-studio-tab"
-          onClick={() => openQr()}
-          role="tab"
-          type="button"
+      <div className="studio-toolbar">
+        <h1>Code studio</h1>
+        <div
+          className="studio-mode-switch"
+          role="tablist"
+          aria-label="Generate workspace"
+          onKeyDown={(e) => {
+            if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+            e.preventDefault();
+            const target =
+              e.key === "Home" || (e.key !== "End" && mode === "barcode") ? "qr" : "barcode";
+            document.getElementById(target + "-studio-tab")?.focus();
+            if (target === "qr") openQr();
+            else openBarcode();
+          }}
         >
-          <span>QR Studio</span>
-          <small>Payloads · design · quality</small>
-        </button>
-        <button
-          aria-controls="barcode-studio-panel"
-          aria-selected={mode === "barcode"}
-          className={mode === "barcode" ? "is-active" : ""}
-          id="barcode-studio-tab"
-          onClick={() => openBarcode()}
-          role="tab"
-          type="button"
-        >
-          <span>Barcode Studio</span>
-          <small>Code 128 · Data Matrix</small>
-        </button>
+          {(["qr", "barcode"] as const).map((id) => (
+            <button
+              key={id}
+              aria-controls={id + "-studio-panel"}
+              aria-selected={mode === id}
+              tabIndex={mode === id ? 0 : -1}
+              id={id + "-studio-tab"}
+              onClick={() => (id === "qr" ? openQr() : openBarcode())}
+              role="tab"
+              type="button"
+            >
+              {id === "qr" ? (
+                <>
+                  <QrCode size={18} />
+                  QR Studio
+                </>
+              ) : (
+                <>
+                  <Barcode size={18} />
+                  Barcode Studio
+                </>
+              )}
+            </button>
+          ))}
+        </div>
+        <span>
+          <LockKeyhole size={15} />
+          On this device
+        </span>
       </div>
-
       <div
         aria-labelledby="qr-studio-tab"
         hidden={mode !== "qr"}
@@ -72,26 +97,28 @@ export function GenerateStudio() {
         role="tabpanel"
       >
         <QrGenerateStudio
+          initialType={type}
+          initialDesign={preset?.design}
           initialProject={qrSeed}
           key={`qr-${qrRevision}`}
           onOpenBarcodeProject={openBarcode}
         />
       </div>
 
-      {barcodeVisited ? (
-        <div
-          aria-labelledby="barcode-studio-tab"
-          hidden={mode !== "barcode"}
-          id="barcode-studio-panel"
-          role="tabpanel"
-        >
+      <div
+        aria-labelledby="barcode-studio-tab"
+        hidden={mode !== "barcode"}
+        id="barcode-studio-panel"
+        role="tabpanel"
+      >
+        {barcodeVisited ? (
           <BarcodeGenerateStudio
             initialProject={barcodeSeed}
             key={`barcode-${barcodeRevision}`}
             onOpenQrProject={openQr}
           />
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   );
 }

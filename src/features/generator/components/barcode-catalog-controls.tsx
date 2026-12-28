@@ -63,7 +63,7 @@ export function BarcodeCatalogControls({
   return (
     <div className={`barcode-catalog-controls ${className}`.trim()}>
       <label className="barcode-catalog-search">
-        <span className="mono-label">SEARCH CATALOG</span>
+        <span className="mono-label">Search formats</span>
         <input
           aria-label="Search barcode types"
           onChange={(event) => onQueryChange(event.target.value)}
@@ -104,7 +104,7 @@ export function BarcodeCatalogControls({
 
       <div className="barcode-catalog-select-row">
         <label>
-          <span className="mono-label">DOMAIN</span>
+          <span className="mono-label">Industry</span>
           <select
             aria-label="Barcode domain filter"
             onChange={(event) => onDomainChange(event.target.value as BarcodeCatalogDomain)}
@@ -125,7 +125,7 @@ export function BarcodeCatalogControls({
           />
           <span>
             <strong>Include experimental</strong>
-            <small>Explicit opt-in for formats without full verification coverage.</small>
+            <small>Some checks may be unavailable.</small>
           </span>
         </label>
       </div>

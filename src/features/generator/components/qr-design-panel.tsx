@@ -1,3 +1,4 @@
+import { PresetPicker } from "./preset-picker";
 import type { ChangeEvent } from "react";
 
 import { QR_DESIGN_PRESETS, type QrDesignPresetId } from "@/core/design/presets";
@@ -82,49 +83,8 @@ export function QrDesignPanel({ value, onChange }: QrDesignPanelProps) {
 
   return (
     <section className="design-panel" aria-labelledby="designer-heading">
-      <div className="design-panel__heading">
-        <div>
-          <span className="mono-label">STYLE / DESIGNER</span>
-          <h2 id="designer-heading">Craft the QR</h2>
-        </div>
-        <span className="phase-pill phase-pill--live">PHASE 2</span>
-      </div>
-
-      <div className="design-presets" aria-label="Design presets">
-        {QR_DESIGN_PRESETS.map((preset) => (
-          <button
-            aria-pressed={activePreset?.id === preset.id}
-            className={activePreset?.id === preset.id ? "design-preset is-active" : "design-preset"}
-            key={preset.id}
-            onClick={() => applyPreset(preset.id)}
-            type="button"
-          >
-            <span
-              className="design-preset__swatch"
-              style={{
-                background:
-                  preset.design.background.kind === "transparent"
-                    ? "transparent"
-                    : preset.design.background.color,
-              }}
-            >
-              <i
-                style={{
-                  background:
-                    preset.design.foreground.kind === "solid"
-                      ? preset.design.foreground.color
-                      : `linear-gradient(${preset.design.foreground.rotationDegrees}deg, ${preset.design.foreground.from}, ${preset.design.foreground.to})`,
-                }}
-              />
-            </span>
-            <span>
-              <strong>{preset.label}</strong>
-              <small>{preset.description}</small>
-            </span>
-          </button>
-        ))}
-      </div>
-
+      <h2 id="designer-heading">Design</h2>
+      <PresetPicker active={activePreset?.id} onSelect={applyPreset} />
       <fieldset className="design-group">
         <legend>Foreground</legend>
         <div className="design-segmented" aria-label="Foreground paint type">
@@ -245,9 +205,6 @@ export function QrDesignPanel({ value, onChange }: QrDesignPanelProps) {
         <label className="design-check-row">
           <span>
             <strong>Transparent background</strong>
-            <small>
-              Useful for layout work; Quality Assistant reports placement-dependent contrast.
-            </small>
           </span>
           <input
             checked={value.background.kind === "transparent"}
@@ -336,12 +293,6 @@ export function QrDesignPanel({ value, onChange }: QrDesignPanelProps) {
           </select>
         </label>
       </div>
-
-      <p className="design-panel__note">
-        Styling is local and non-destructive. The four-module quiet zone stays locked in Safe Mode,
-        while the Quality Assistant reports contrast, polarity and ECC guidance for the current
-        design.
-      </p>
     </section>
   );
 }
