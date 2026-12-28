@@ -16,6 +16,7 @@ test("scan an image locally through the fallback and reuse its exact value", asy
   );
   await page.goto("/scan");
   const input = page.getByLabel("Scan image");
+  await expect(input).toBeEnabled();
   await input.setInputFiles({
     name: "invalid.png",
     mimeType: "image/png",
@@ -56,6 +57,7 @@ test("camera starts on request and releases the video track when stopped", async
 });
 test("verify ZIP contents, skipped rows and reporting", async ({ page }) => {
   await page.goto("/batch");
+  await expect(page.getByLabel("Choose CSV")).toBeEnabled();
   await page.getByLabel("Choose CSV").setInputFiles({
     name: "list.csv",
     mimeType: "text/csv",
@@ -94,6 +96,7 @@ test("export a sheet and a barcode artboard at physical dimensions", async ({ pa
 
 test("batch PDF paginates valid rows in CSV order on Letter paper", async ({ page }) => {
   await page.goto("/batch");
+  await expect(page.getByLabel("Choose CSV")).toBeEnabled();
   const csv =
     "name;url\nmissing;\n" +
     Array.from({ length: 16 }, (_, i) => i + ";https://example.com/" + i).join("\n");
@@ -154,10 +157,7 @@ test("copies local artwork and keeps a clipboard denial recoverable", async ({ p
 
 test("paste a local QR image without navigating to its destination", async ({ page }) => {
   await page.goto("/scan");
-  await page
-    .getByLabel("Scan image")
-    .setInputFiles({ name: "empty.png", mimeType: "image/png", buffer: Buffer.alloc(0) });
-  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+  await expect(page.getByLabel("Scan image")).toBeEnabled();
   await page.evaluate(async () => {
     const png = await (await fetch("/samples/pure-mono.png")).blob();
     const transfer = new DataTransfer();
@@ -169,4 +169,16 @@ test("paste a local QR image without navigating to its destination", async ({ pa
     "https://example.com",
   );
   await expect(page).toHaveURL(/\/scan$/);
+});
+
+test.describe("before JavaScript is ready", () => {
+  test.use({ javaScriptEnabled: false });
+  test("static pages prevent lost camera and upload actions", async ({ page }) => {
+    await page.goto("/scan");
+    await expect(page.getByLabel("Scan image")).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Start camera" })).toBeDisabled();
+    await page.goto("/batch");
+    await expect(page.getByLabel("Choose CSV")).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Try sample data" })).toBeDisabled();
+  });
 });

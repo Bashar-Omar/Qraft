@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useState, useEffect, useEffectEvent } from "react";
 import dynamic from "next/dynamic";
 import { Camera, ImageUp, ScanLine, LockKeyhole } from "lucide-react";
@@ -11,6 +12,7 @@ const Studio = dynamic(
   { loading: () => <p>Opening studio…</p> },
 );
 export function ScanStudio() {
+  const ready = useHydrated();
   const { state, devices, device, video, start, upload, reset } = useScanner();
   const [edit, setEdit] = useState(false);
   const active = state.kind === "camera" || state.kind === "starting";
@@ -61,7 +63,11 @@ export function ScanStudio() {
                   Stop camera
                 </button>
               ) : (
-                <button className="button button--primary" onClick={() => void start()}>
+                <button
+                  className="button button--primary"
+                  disabled={!ready}
+                  onClick={() => void start()}
+                >
                   <Camera size={18} />
                   Start camera
                 </button>
@@ -71,6 +77,7 @@ export function ScanStudio() {
                 <ImageUp size={18} />
                 Choose image
                 <input
+                  disabled={!ready}
                   aria-label="Scan image"
                   type="file"
                   accept="image/png,image/jpeg,image/webp"

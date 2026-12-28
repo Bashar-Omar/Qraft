@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, FileSpreadsheet, LockKeyhole } from "lucide-react";
 import { batchLayout, type BatchPaper } from "@/application/batch/print-batch";
@@ -355,6 +356,7 @@ function BatchEditor({ table, onClear }: { table: CsvTable; onClear: () => void 
 }
 
 export function BatchStudio() {
+  const ready = useHydrated();
   const [table, setTable] = useState<CsvTable | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -391,7 +393,7 @@ export function BatchStudio() {
                 Choose CSV
                 <input
                   type="file"
-                  disabled={busy}
+                  disabled={!ready || busy}
                   accept=".csv,.tsv,text/csv,text/tab-separated-values"
                   aria-label="Choose CSV"
                   onChange={(e) => {
@@ -403,13 +405,17 @@ export function BatchStudio() {
               </label>
               <button
                 className="button button--secondary"
-                disabled={busy}
+                disabled={!ready || busy}
                 onClick={() => void load()}
               >
                 Try sample data
               </button>
             </div>
-            <button className="text-action" onClick={() => csvDownload("qraft-template", sample)}>
+            <button
+              disabled={!ready}
+              className="text-action"
+              onClick={() => csvDownload("qraft-template", sample)}
+            >
               Download CSV template
             </button>
             {message && <p role="alert">{message}</p>}
