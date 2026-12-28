@@ -30,7 +30,7 @@
     "lucide-react": "1.96.0",
     "next": "16.5.3",
     "pdf-lib": "1.17.1",
-    "qr": "0.6.0",
+    "qr": "0.7.2",
     "qr-code-styling": "1.9.2",
     "react": "19.2.8",
     "react-dom": "19.2.8"
