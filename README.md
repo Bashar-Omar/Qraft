@@ -1,44 +1,93 @@
-# Qraft
+[![Qraft · QR codes and barcodes, made in your browser](docs/media/cover.webp)](https://qraft-jade.vercel.app)
 
-Design, scan and print QR codes and barcodes in your browser. No account or file upload service is required.
+<p align="center">
+  <strong><a href="https://qraft-jade.vercel.app/generate?preset=soft-mint">Open the studio</a></strong> ·
+  <a href="https://qraft-jade.vercel.app/scan">Scan a code</a> ·
+  <a href="https://qraft-jade.vercel.app/batch">Make a batch</a> ·
+  <a href="https://qraft-jade.vercel.app/guides">Guides</a> ·
+  <a href="docs/ui/README.md">Gallery</a>
+</p>
+<p align="center">
+  <a href="https://github.com/Bashar-Omar/Qraft/actions/workflows/ci.yml"><img alt="CI on main" src="https://github.com/Bashar-Omar/Qraft/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="tsconfig.json"><img alt="TypeScript strict mode" src="https://img.shields.io/badge/TypeScript-strict-146654?style=flat"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-146654?style=flat"></a>
+</p>
 
-[Live app](https://qraft-jade.vercel.app) · [Screenshots](docs/ui/README.md) · [Release checklist](docs/40-RELEASE-READINESS.md) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+**Qraft** is a local-first studio for designing, checking and printing static codes. Take a link from a blank canvas to a sheet of labels, or bring a finished image back into the scanner to see exactly what it says. No sign-up, hosted redirects or file uploads required.
 
-![Qraft for the web](docs/ui/overview.webp)
+[![One project in the light desktop studio and dark mobile editor](docs/media/show.webp)](docs/ui/README.md)
 
-## Try it
+## Try a complete project
 
-1. In **Generate**, enter a destination, choose a style and run the local self-test. Save an editable `.qraft.json` project or export SVG, PNG, JPEG or WebP. Copy SVG markup or a PNG image on supported browsers.
-2. In **Print & PDF**, choose a physical width including the quiet zone. Export a single code or repeat it on A4, Letter or custom paper. Print at actual size and scan a proof.
-3. In **Scan**, drop, paste or select a PNG, JPEG or WebP, or allow camera access over HTTPS or localhost. Review decoded content before opening any destination. Send the original text to the QR editor without adding it to a URL.
-4. In **Batch**, try the sample, then import a CSV. Map the columns, inspect invalid rows and download successful codes as a ZIP or a multi-page PDF. A4 and Letter sheets fit up to 15 different codes per page, in source order.
+Save the three [example files](examples) using GitHub’s **Download raw file** button. They contain public links to Qraft.
 
-## Coverage
+| File                                            | Try it                                                                                  | What to look for                                                                                |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [studio.qraft.json](examples/studio.qraft.json) | Choose **Open project** in [Generate](https://qraft-jade.vercel.app/generate).          | The Soft Mint gradient and destination come back. Change a color and export a PNG.              |
+| [studio.png](examples/studio.png)               | Drop the supplied image or your export into [Scan](https://qraft-jade.vercel.app/scan). | Check the destination before opening it. The sample points to `https://qraft-jade.vercel.app/`. |
+| [labels.csv](examples/labels.csv)               | Select the file in [Batch](https://qraft-jade.vercel.app/batch).                        | Four rows are ready. Export a ZIP with a manifest or print all four on one PDF page.            |
 
-| Area    | Supported                                                                                                               | Limits                                                                                                                                  |
-| ------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| QR      | URL, text, Wi-Fi, email, phone, SMS, contact, WhatsApp, calendar event, location, app link, social link and raw text    | Static content. Changing a printed destination requires a separate redirect service.                                                    |
-| Barcode | 12 curated, 6 expert and one experimental format                                                                        | Some formats only support rendering. The catalog identifies independent self-test coverage separately.                                  |
-| Scan    | Native detection where available, then ZXing                                                                            | One result at a time. Image input up to 4 MiB and 4096 px per side. Device and format support vary.                                     |
-| Print   | mm or inches, orientation, margins, gap and up to 12 × 12 copies                                                        | Standard QR stays vector. Styled QR and barcodes use an embedded PNG. Choose SVG for scalable styled artwork.                           |
-| Batch   | Website, text and Wi-Fi QR or curated barcodes. SVG or PNG archive with manifest and optional error CSV, or PDF sheets. | UTF-8 with a header and comma, semicolon or tab separators, 250 data rows, 32 columns, 512 KiB. ZIP input limited to 48 MiB of artwork. |
+**Why is the sample 481 × 481 pixels?** The export target is 512 px. This QR spans 37 modules including its clear border. Qraft fits 13 whole pixels per module, so the final image measures 37 × 13 = 481 px. The [raster sizing code](src/core/export/raster.ts) keeps the grid aligned to pixel boundaries.
 
-### Privacy
+## Inside the studio
 
-The application runs as a static site. Files, camera frames and payload processing stay in the browser. The host still receives ordinary page and asset requests. Opening a destination contacts that destination. Project files, codes and exported archives can reveal private content, including network passwords. Use non-sensitive filename columns. See [Privacy](src/app/privacy/page.tsx) for clipboard, camera and storage details.
+- **Design** a QR with custom eyes, patterns, gradients and a local logo. Save an editable project or export SVG, PNG, JPEG or WebP.
+- **Check** contrast and clear space. Run a self-test to read the rendered artwork back and compare it with the source text. Scan a file, paste an image or use a camera over HTTPS or localhost.
+- **Print** in millimeters or inches. Standard QR artwork stays vector in PDF. Styled QR codes and barcodes use embedded PNGs. Export SVG for scalable styled artwork.
+- **Batch** website, text and Wi-Fi codes or curated barcodes. Review invalid rows before export. A4 and Letter sheets hold up to 15 different codes per page in source order.
 
-A successful self-test checks a rendered sample against its payload. It cannot predict every camera, printer, material or lighting condition.
+<details>
+<summary><strong>Format coverage and import limits</strong></summary>
+
+| Capability                          | Coverage                                                                                                                |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 13 QR content types                 | URL, Wi-Fi, email, phone, SMS, text, contact, WhatsApp, calendar event, location, app link, social link and raw payload |
+| 12 barcodes with independent checks | Code 128, Code 39, Code 93, ITF, ITF-14, EAN-13, EAN-8, UPC-A, UPC-E, Data Matrix, PDF417 and Aztec                     |
+| 6 expert formats                    | Codabar, Code 11, MSI Plessey, Plessey, Micro QR and MaxiCode. Verify with your target reader.                          |
+| Experimental                        | rMQR, opt-in rendering                                                                                                  |
+| Image scan                          | PNG, JPEG or WebP up to 4 MiB and 4096 px per side. One result at a time.                                               |
+| CSV                                 | UTF-8 with a header. Comma, semicolon or tab separators. Up to 250 rows, 32 columns and 512 KiB.                        |
+| Archive                             | SVG or PNG files, a manifest and an error report for skipped rows. Artwork input capped at 48 MiB.                      |
+
+</details>
+
+A self-test measures one digital sample. Before a print run, print a proof at actual size and scan it on the intended material with the intended reader. See [release checks](docs/40-RELEASE-READINESS.md).
+
+## How a code gets made
+
+Qraft ships as a static **Next.js 16** export with **React 19** and strict **TypeScript**. The browser does the work. The [composition layer](src/composition) supplies engines to the application through typed interfaces, keeping vendor options out of React views.
+
+```mermaid
+flowchart LR
+  Input[Typed input] --> Codec[Payload codec]
+  Codec --> Render[SVG artwork]
+  Render --> Export[Image or PDF]
+  Render --> Read[Independent decoder]
+  Read --> Match{Exact match?}
+  Codec --> Match
+```
+
+| Engineering decision                              | Implementation                                                                                                                                                                  |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add a payload without changing the drawing engine | The [registry](src/core/payload/payload-registry.ts) selects a codec. [Generation](src/application/generate/generate-code.ts) passes the encoded value to the renderer.         |
+| Keep plain codes lightweight                      | The [QR router](src/engines/render/qr/qr-renderer.ts) loads the designer for visual styles. A border-only change keeps the standard matrix.                                     |
+| Check the actual artwork                          | The [self-test](src/application/quality/self-test-qr.ts) asks ZXing to decode a rasterized SVG. The [scanner](src/application/scan/scan-frame.ts) tries native detection first. |
+| Keep large jobs interruptible                     | [Batch export](src/application/batch/export-batch.ts) renders one row at a time, yields between rows and supports cancellation.                                                 |
+
+[Engineering guide](docs/README.md) · [Performance budgets](scripts/check-budgets.mjs) · [Browser tests](tests/e2e) · [Release notes](CHANGELOG.md)
 
 ## Run locally
 
-Use Node.js 24 and the pnpm version pinned in [package.json](package.json).
+Use Node.js 24 and pnpm 11.23.0, pinned in [package.json](package.json).
 
 ```sh
+git clone https://github.com/Bashar-Omar/Qraft.git
+cd Qraft
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The production build emits a static site in `out/`. Set `NEXT_PUBLIC_SITE_URL` at build time to replace the default https://qraft-jade.vercel.app origin in canonical links, robots and the sitemap.
+Open [localhost:3000](http://localhost:3000). Stop the dev server before running the full checks.
 
 ```sh
 pnpm verify
@@ -46,33 +95,14 @@ pnpm exec playwright install --with-deps chromium
 pnpm test:e2e
 ```
 
-The build checks [compressed JavaScript limits](scripts/check-budgets.mjs) for each entry page. The browser suite includes automated accessibility checks in desktop and mobile layouts.
+`pnpm verify` checks formatting, lint, types, unit and contract tests, the production build and compressed JavaScript budgets. Playwright covers desktop and mobile Chromium layouts, including [the examples above](tests/e2e/examples.spec.ts).
 
-## Studio
+**Self-hosting** · Set `NEXT_PUBLIC_SITE_URL` to your public origin before running `pnpm build`. Serve `out/` over HTTPS. The variable sets canonical links, robots and the sitemap. See [Vercel headers](vercel.json) for the hosting configuration.
 
-![Live QR preview, color controls and export panel](docs/ui/studio.webp)
+## Privacy and licensing
 
-The mobile toolbar links to the preview and design controls and exports a PNG in one tap. Expand the content picker to see all QR actions. On the overview, select the sculpture to move its individual layers and use the print guide to estimate raster size.
+Camera frames, payloads and imported files stay in the browser during normal use. The host receives page and asset requests. Opening a scanned link contacts its destination. Codes, project files and archives can expose private data such as Wi-Fi passwords. Use fictional data in public reports.
 
-## Architecture
+[Privacy](https://qraft-jade.vercel.app/privacy) · [Report a vulnerability](SECURITY.md) · [Contribute](CONTRIBUTING.md) · [Open an issue](https://github.com/Bashar-Omar/Qraft/issues/new/choose)
 
-```mermaid
-flowchart TD
-  UI[React features] --> Use[Application use cases]
-  UI --> Wire[Composition]
-  Wire --> Use
-  Wire --> Adapters[Browser and library adapters]
-  Use --> Domain[Core rules and contracts]
-  Adapters --> Domain
-```
-
-- [Core](src/core) contains payload codecs, format definitions, layout math and validation.
-- [Application](src/application) coordinates generation, inspection, decoding, self-tests, exports and batch jobs through injected ports.
-- [Composition](src/composition) selects [adapters](src/engines) and defers expensive work until needed.
-- [Features](src/features) owns the browser interactions and UI state.
-
-See the [roadmap](docs/13-ROADMAP.md), [architecture notes](docs/06-ARCHITECTURE-SOLID.md) and [security policy](SECURITY.md).
-
-## License
-
-The [MIT License](LICENSE) covers the original Qraft code, documentation, logo and visual identity. Third-party packages and fonts retain their own licenses.
+The [MIT License](LICENSE) covers Qraft’s original code, documentation, logo and visual identity. Third-party packages and [fonts](public/fonts/OFL.txt) retain their respective licenses.

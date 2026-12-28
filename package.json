@@ -2,7 +2,27 @@
   "name": "qraft",
   "version": "1.0.0",
   "private": true,
-  "description": "Qraft — a privacy-first QR and barcode studio.",
+  "description": "Design, scan and print QR codes and barcodes in your browser with editable projects, CSV batches and PDF sheets.",
+  "homepage": "https://qraft-jade.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bashar-Omar/Qraft.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Bashar-Omar/Qraft/issues"
+  },
+  "keywords": [
+    "qr-code",
+    "qr-code-generator",
+    "qr-code-scanner",
+    "barcode",
+    "barcode-generator",
+    "barcode-scanner",
+    "csv",
+    "pdf",
+    "svg",
+    "local-first"
+  ],
   "license": "MIT",
   "packageManager": "pnpm@11.23.0",
   "engines": {

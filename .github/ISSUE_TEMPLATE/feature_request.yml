@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest an improvement or a new format.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task and any current workaround using fictional data.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: How would you know it works?
+      description: Give an example of the input and the result you need.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Standards, devices or privacy considerations
+      description: Link a specification for a new code type. Mention any camera, network or storage requirements.

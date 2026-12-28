@@ -1,0 +1,33 @@
+{
+  "kind": "qraft-project",
+  "schemaVersion": 2,
+  "content": {
+    "kind": "payload",
+    "payloadId": "url",
+    "input": "https://qraft-jade.vercel.app/"
+  },
+  "code": {
+    "symbology": "qr",
+    "errorCorrectionLevel": "M",
+    "design": {
+      "foreground": {
+        "kind": "linear-gradient",
+        "from": "#04120d",
+        "to": "#0b6b55",
+        "rotationDegrees": 45
+      },
+      "background": {
+        "kind": "solid",
+        "color": "#f3f5f2"
+      },
+      "moduleShape": "rounded",
+      "eyeFrame": "extra-rounded",
+      "eyeDot": "dot",
+      "quietZoneModules": 4
+    }
+  },
+  "export": {
+    "rasterPixelSize": 512
+  },
+  "assets": {}
+}

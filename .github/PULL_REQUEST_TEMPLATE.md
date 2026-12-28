@@ -1,24 +1,17 @@
-## What changed?
+## What changes for users?
 
-<!-- concise -->
+<!-- Describe the problem, the change and how to try it with safe sample data. -->
 
-## Why?
+## Evidence
 
-<!-- product/user/architecture reason -->
+<!-- Include relevant test results and desktop and mobile screenshots for interface changes. -->
 
-## Screenshots / preview
+- [ ] `pnpm verify`
+- [ ] `pnpm test:e2e`
+- [ ] Checked keyboard, focus and phone layouts for UI changes
+- [ ] Used synthetic data and kept payloads out of logs
+- [ ] Updated documentation for changes to behavior or architecture
 
-<!-- desktop + mobile for UI changes -->
+## Risks and follow-up
 
-## Quality
-
-- [ ] `pnpm lint`
-- [ ] `pnpm typecheck`
-- [ ] `pnpm test`
-- [ ] `pnpm build`
-- [ ] Critical Playwright flow checked
-- [ ] Keyboard/mobile checked if UI changed
-- [ ] No user payload data logged/telemetried
-- [ ] Docs/ADR updated if architecture/public behavior changed
-
-## Risks / follow-up
+<!-- Mention compatibility, new dependencies and any device or print checks still needed. -->
