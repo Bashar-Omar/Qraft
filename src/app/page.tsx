@@ -1,3 +1,4 @@
+import { PrintScale } from "@/components/brand/print-scale";
 import { pageMetadata } from "@/lib/metadata";
 import { PayloadIcon } from "@/features/generator/components/payload-icon";
 import Image from "next/image";
@@ -5,21 +6,24 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowDown,
+  ArrowUpRight,
+  QrCode,
+  Layers3,
   ShieldCheck,
   ScanLine,
-  SwatchBook,
-  Download,
+  LockKeyhole,
   Barcode,
   Plus,
 } from "lucide-react";
 import { StyleDemo } from "@/components/brand/style-demo";
+import { CodeSculpture } from "@/components/brand/code-sculpture";
 import "./home.css";
 
 const features = [
-  [ShieldCheck, "Private by design", "Your data stays on this device"],
-  [SwatchBook, "Custom styling", "Colors, shapes and logos"],
-  [ScanLine, "Scan checks", "Test supported codes locally"],
-  [Download, "Flexible exports", "SVG, PDF, PNG, JPEG and WebP"],
+  [QrCode, "Create QR", "Links, Wi-Fi & more", "/generate"],
+  [Barcode, "Barcodes", "Retail & shipping", "/generate?mode=barcode"],
+  [ScanLine, "Scan a code", "Camera or image", "/scan"],
+  [Layers3, "Batch create", "From a spreadsheet", "/batch"],
 ] as const;
 const questions = [
   [
@@ -44,48 +48,53 @@ export const metadata = pageMetadata("/");
 export default function HomePage() {
   return (
     <div className="overview">
-      <section className="hero shell">
-        <div className="hero-copy">
-          <h1>
-            Craft codes
-            <br />
-            that work<span>.</span>
-          </h1>
-          <p>
-            Design QR codes and barcodes, check how they scan, and export for print or screen. All
-            in your browser.
-          </p>
-          <div className="home-actions">
-            <Link className="ts-button button button--primary" href="/generate">
-              Open code studio <ArrowRight size={20} />
-            </Link>
-            <a className="button button--secondary" href="#styles">
-              Explore styles <ArrowDown size={17} />
-            </a>
-          </div>
-        </div>
-        <div
-          className="hero-object"
-          role="img"
-          aria-label="Illustration of a QR code sculpted in layers of glass"
-        />
-      </section>
-      <section className="shell highlights" aria-label="Studio features">
-        {features.map(([Icon, title, copy]) => (
-          <div key={title}>
-            <Icon aria-hidden size={27} strokeWidth={1.65} />
-            <div>
-              <h3>{title}</h3>
-              <p>{copy}</p>
+      <div className="hero-field">
+        <section className="hero shell">
+          <div className="hero-copy">
+            <h1 className="ts-title">
+              Craft codes
+              <br />
+              that <span>work.</span>
+            </h1>
+            <p>
+              Design, scan and print QR codes and barcodes. Free, open source and private by
+              default.
+            </p>
+            <div className="home-actions">
+              <Link className="ts-button button button--primary" href="/generate">
+                Open code studio <ArrowRight size={20} />
+              </Link>
+              <a className="button button--secondary" href="#styles">
+                Explore styles <ArrowDown size={16} />
+              </a>
             </div>
           </div>
-        ))}
-      </section>
+          <CodeSculpture />
+        </section>
+        <section className="shell highlights" aria-label="Studio features">
+          {features.map(([Icon, title, copy, href]) => (
+            <Link href={href} key={title}>
+              <span className="launch-tile">
+                <Icon aria-hidden size={25} strokeWidth={1.7} />
+              </span>
+              <div>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </div>
+              <ArrowUpRight aria-hidden size={17} />
+            </Link>
+          ))}
+          <Link href="/privacy" className="privacy-hint">
+            <LockKeyhole size={14} />
+            <span>Private by design</span>
+          </Link>
+        </section>
+      </div>
       <StyleDemo />
       <section className="stock">
         <div className="shell spread">
           <div>
-            <h2>From shelf to shipping label.</h2>
+            <h2>Ready for the shelf.</h2>
             <p>
               Find a barcode by name or use case. Start with Code 128 for internal labels, or choose
               a retail format to check your product number.
@@ -95,30 +104,36 @@ export default function HomePage() {
               Open barcode studio
             </Link>
           </div>
-          <div className="stock-label">
-            <span>Qraft</span>
-            <span>Code 128</span>
-            <Image
-              alt="Code 128 sample for QRAFT-128-001"
-              src="/samples/barcode.png"
-              unoptimized
-              width={560}
-              height={148}
-            />
+          <div className="carton">
+            <div className="stock-label">
+              <span>Qraft</span>
+              <span>Code 128</span>
+              <Image
+                alt="Code 128 sample for QRAFT-128-001"
+                src="/samples/barcode.png"
+                unoptimized
+                width={560}
+                height={148}
+              />
+            </div>
           </div>
         </div>
       </section>
       <div className="shell">
-        <section className="lesson">
-          <h2>Before you print.</h2>
+        <section className="lesson print-lesson">
           <div>
-            <h3>Check the final design</h3>
+            <h2>Before you print.</h2>
+            <h3>
+              <ShieldCheck size={22} />
+              Check the final design
+            </h3>
             <p>
               Run the self-test in the studio to compare a decoded image with your content. Then
               scan a proof at the actual print size on the material you plan to use.
             </p>
             <Link href="/guides#quality">Read the print checklist</Link>
           </div>
+          <PrintScale />
         </section>
         <section className="lesson">
           <h2>Pick a file format.</h2>

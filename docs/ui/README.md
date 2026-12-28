@@ -6,7 +6,7 @@
 
 ![Qraft overview in dark mode](dark.webp)
 
-The glass sculpture is decorative. The style picker uses QR samples rendered by Qraft. Choose a preset to open it in the studio.
+Select the sculpture to stack or separate its three plates. The illustration is a Blender render. The style picker uses QR samples rendered by Qraft. Choose a preset to open it in the studio.
 
 ## QR studio
 
@@ -26,11 +26,11 @@ The editor keeps the design and preview side by side on larger screens. On phone
 
 ## Local tools
 
-![A decoded QR result on desktop](scan1440.webp)
+![Camera, drop target and instructions on desktop](scan1440.webp)
 
-| Batch on a phone                                  | Print on a tablet                       |
-| ------------------------------------------------- | --------------------------------------- |
-| ![CSV mapping, preview and export](batch390.webp) | ![A4 grid configuration](print768.webp) |
+| Batch on a phone                                | Print on a tablet                       |
+| ----------------------------------------------- | --------------------------------------- |
+| ![CSV import and sample options](batch390.webp) | ![A4 grid configuration](print768.webp) |
 
 ![Print layout in dark mode](printdark.webp)
 
@@ -42,4 +42,4 @@ The editor keeps the design and preview side by side on larger screens. On phone
 | ------------------------------------------------ | ------------------------------------------ |
 | ![Mobile studio and PNG action](quick-save.webp) | ![Privacy page in dark mode](privacy.webp) |
 
-The gallery uses Chromium screenshots of the static export. Some captures show the full scrollable page. The overview and studio images document the original redesign. The tools section shows the new workflows.
+These screenshots use Chromium with desktop, tablet and phone viewports. The light and dark themes follow the system by default.

@@ -73,3 +73,69 @@
 .manual h2 + p {
   margin-top: 16px;
 }
+.manual {
+  padding-top: clamp(36px, 5vw, 72px);
+}
+.manual-intro {
+  margin-top: 16px;
+  font-size: clamp(17px, 1.8vw, 22px);
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.manual-layout {
+  gap: 8%;
+}
+.manual aside {
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--mist);
+  border-radius: 22px;
+}
+.manual aside a svg {
+  flex-shrink: 0;
+}
+.manual aside a:hover {
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.manual section {
+  scroll-margin-top: 56px;
+}
+.manual section > div {
+  position: relative;
+  padding-left: 22px;
+}
+.manual section > div:before {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--mint);
+  top: 7px;
+  left: 0;
+}
+.manual h2 {
+  letter-spacing: -0.05em;
+}
+.manual section:target {
+  animation: rise 0.4s var(--flow);
+}
+@media (max-width: 850px) {
+  .manual-layout {
+    gap: 46px;
+  }
+  .manual aside a {
+    padding: 11px;
+  }
+  .manual p {
+    font-size: 16px;
+  }
+  .manual section {
+    padding-bottom: 32px;
+    margin-bottom: 32px;
+  }
+  .manual section > div {
+    padding-left: 16px;
+  }
+}

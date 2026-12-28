@@ -9,14 +9,17 @@ export function StyleDemo() {
   return (
     <section className="shell spread" id="styles">
       <div className="sample-art">
-        <Image
-          key={preset}
-          src={`/samples/${preset}.png`}
-          unoptimized
-          alt="Sample QR code for https://example.com"
-          width={260}
-          height={260}
-        />
+        <div className="sample-tag">
+          <Image
+            key={preset}
+            src={`/samples/${preset}.png`}
+            unoptimized
+            alt="Sample QR code for https://example.com"
+            width={260}
+            height={260}
+          />
+          <strong>Scan to explore</strong>
+        </div>
       </div>
       <div>
         <h2>Find your QR style.</h2>

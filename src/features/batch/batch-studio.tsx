@@ -1,4 +1,5 @@
 "use client";
+import { FileDrop } from "@/components/file-drop";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, FileSpreadsheet, LockKeyhole } from "lucide-react";
@@ -381,12 +382,18 @@ export function BatchStudio() {
         {table ? (
           <BatchEditor table={table} onClear={() => setTable(null)} />
         ) : (
-          <div className="work-panel import-panel">
-            <FileSpreadsheet size={48} strokeWidth={1.4} />
-            <h2>Choose a CSV file</h2>
+          <FileDrop
+            className="work-panel import-panel"
+            disabled={!ready || busy}
+            onFile={(file) => void load(file)}
+          >
+            <div className="paper-stack" aria-hidden="true">
+              <FileSpreadsheet size={42} strokeWidth={1.5} />
+            </div>
+            <h2>{busy ? "Reading spreadsheet…" : "Drop a CSV file here"}</h2>
             <p>
-              Use UTF-8 with a header and comma, semicolon or tab separators. Up to 250 rows, 32
-              columns and 512 KiB.
+              Use a UTF-8 header and separate columns with commas, semicolons or tabs. Up to 250
+              rows, 32 columns and 512 KiB.
             </p>
             <div className="work-actions">
               <label className="button button--primary file-action">
@@ -422,7 +429,7 @@ export function BatchStudio() {
             <small className="local-note">
               <LockKeyhole size={15} /> Your spreadsheet stays on this device.
             </small>
-          </div>
+          </FileDrop>
         )}
       </section>
     </div>

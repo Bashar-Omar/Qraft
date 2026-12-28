@@ -36,6 +36,9 @@ export default function PrivacyPage() {
   return (
     <article className="shell manual">
       <h1>Privacy</h1>
+      <p className="manual-intro">
+        How Qraft handles files, camera access and the codes you create.
+      </p>
       <div className="manual-layout">
         <aside aria-label="Privacy topics">
           {sections.map(([id, title]) => (
