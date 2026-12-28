@@ -1,6 +1,6 @@
 # 13 — Roadmap
 
-Organized by release gates rather than arbitrary dates.
+See the [current readiness assessment](40-RELEASE-READINESS.md) for implementation status and remaining release gates.
 
 ## Phase 0 — Repository foundation
 
