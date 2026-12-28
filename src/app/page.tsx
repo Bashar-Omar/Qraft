@@ -18,7 +18,7 @@ const features = [
   [ShieldCheck, "Private by design", "Your data stays on this device"],
   [SwatchBook, "Custom styling", "Colors, shapes and logos"],
   [ScanLine, "Scan checks", "Test supported codes locally"],
-  [Download, "Flexible exports", "SVG, PNG, JPEG and WebP"],
+  [Download, "Flexible exports", "SVG, PDF, PNG, JPEG and WebP"],
 ] as const;
 const questions = [
   [
@@ -125,6 +125,7 @@ export default function HomePage() {
               ["SVG", "Scale artwork for print and layout tools."],
               ["PNG", "Keep sharp edges and transparency."],
               ["JPEG", "Share an image with a solid background."],
+              ["PDF", "Set a physical size or repeat a code on a sheet."],
               ["WebP", "Embed a compact image on a website."],
               [".qraft.json", "Save an editable copy on your device."],
             ].map(([file, use]) => (

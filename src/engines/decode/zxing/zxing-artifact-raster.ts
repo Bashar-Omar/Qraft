@@ -16,7 +16,7 @@ function loadSvgImage(svg: string): Promise<HTMLImageElement> {
   });
 }
 
-function rgbaToLuminance(imageData: ImageData): Uint8ClampedArray {
+export function rgbaToLuminance(imageData: ImageData): Uint8ClampedArray {
   const pixels = imageData.data;
   const luminance = new Uint8ClampedArray(imageData.width * imageData.height);
   for (let pixelIndex = 0, sourceIndex = 0; pixelIndex < luminance.length; pixelIndex += 1) {
