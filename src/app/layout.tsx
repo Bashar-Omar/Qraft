@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/metadata";
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
@@ -10,6 +11,7 @@ import { ThemeScript } from "@/components/theme/theme-script";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl,
   title: {
     default: "Qraft — Craft codes that work",
     template: "%s · Qraft",

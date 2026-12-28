@@ -35,6 +35,7 @@ import {
   ExportProjectPanel,
   type ExportBusyState,
 } from "@/features/generator/components/export-project-panel";
+import { MobileExport } from "./mobile-export";
 import { downloadArtifact } from "@/features/generator/lib/download";
 
 const INITIAL_BARCODE_DRAFTS: Readonly<Record<BarcodeSymbologyId, string>> = Object.freeze({
@@ -157,27 +158,31 @@ export function BarcodeGenerateStudio({
 
   useEffect(() => {
     let active = true;
-    void renderBarcode({
-      symbology,
-      payload,
-      humanReadableText: effectiveHumanReadableText,
-    })
-      .then((result) => {
-        if (active) {
-          setGeneration({
-            status: "ready",
-            requestKey,
-            definition: result.symbology,
-            payload: result.payload,
-            validation: result.validation,
-            rendered: result.rendered,
-          });
-        }
+    const timer = window.setTimeout(() => {
+      void renderBarcode({
+        symbology,
+        payload,
+        humanReadableText: effectiveHumanReadableText,
       })
-      .catch((error: unknown) => {
-        if (active) setGeneration({ status: "error", requestKey, message: toBarcodeError(error) });
-      });
+        .then((result) => {
+          if (active) {
+            setGeneration({
+              status: "ready",
+              requestKey,
+              definition: result.symbology,
+              payload: result.payload,
+              validation: result.validation,
+              rendered: result.rendered,
+            });
+          }
+        })
+        .catch((error: unknown) => {
+          if (active)
+            setGeneration({ status: "error", requestKey, message: toBarcodeError(error) });
+        });
+    }, 80);
     return () => {
+      window.clearTimeout(timer);
       active = false;
     };
   }, [effectiveHumanReadableText, payload, requestKey, symbology]);
@@ -345,6 +350,11 @@ export function BarcodeGenerateStudio({
         </div>
       </aside>
       <div className="studio-center">
+        <MobileExport
+          anchor="barcode-preview"
+          disabled={exporting !== null || currentGeneration.status !== "ready"}
+          download={() => void download("png")}
+        />
         <section className="studio-pane studio-pane--editor">
           <div className="studio-pane__heading">
             <h2>{definition.label}</h2>

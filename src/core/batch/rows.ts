@@ -72,6 +72,7 @@ export function prepareRows(
     );
     const stem = sanitizeFilenameBase(candidate)
       .slice(0, 70)
+      .replace(/[\uD800-\uDBFF]$/, "")
       .replace(/[.-]+$/, "")
       .replace(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?=\.|$)/i, "item-$1");
     let base = stem;

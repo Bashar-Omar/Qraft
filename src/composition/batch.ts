@@ -1,3 +1,4 @@
+import { createBatchPrinter } from "@/application/batch/print-batch";
 import {
   createBatchExporter,
   type BatchSettings,
@@ -31,4 +32,8 @@ export const exportBatch = createBatchExporter({
     const rendered = await renderSample(row, settings);
     return (await exportCode(rendered, settings.format, row.base, { pixelSize: 1024 })).blob;
   },
+});
+export const printBatch = createBatchPrinter({
+  render: renderSample,
+  open: async (layout) => (await import("@/engines/export/pdf/pdf-exporter")).openSheet(layout),
 });

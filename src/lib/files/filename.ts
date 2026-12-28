@@ -1,8 +1,12 @@
-const SAFE_FILENAME_PATTERN = /[^a-z0-9._-]+/gi;
+const SAFE_FILENAME_PATTERN = /[^\p{L}\p{N}._-]+/gu;
 
 export function sanitizeFilenameBase(value: string): string {
-  const normalized = value.trim().replace(SAFE_FILENAME_PATTERN, "-").replace(/-+/g, "-");
+  const normalized = value
+    .normalize("NFC")
+    .trim()
+    .replace(SAFE_FILENAME_PATTERN, "-")
+    .replace(/-+/g, "-");
   const stripped = normalized.replace(/^[-.]+|[-.]+$/g, "");
 
-  return stripped.slice(0, 80) || "qraft-code";
+  return stripped.slice(0, 80).replace(/[\uD800-\uDBFF]$/, "") || "qraft-code";
 }

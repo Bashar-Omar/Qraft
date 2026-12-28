@@ -122,3 +122,13 @@ describe("QrRenderer", () => {
     expect(standardRender).not.toHaveBeenCalled();
   });
 });
+
+it("keeps monochrome QR vector artwork when only its border changes", async () => {
+  const code = await new QrRenderer().render({
+    symbology: "qr",
+    payload: "print sample",
+    options: { design: { ...DEFAULT_QR_DESIGN, quietZoneModules: 8 } },
+  });
+  expect(code.metadata.rendererId).toBe("standard-qr");
+  expect(code.width).toBe(code.metadata.symbolModules + 16);
+});

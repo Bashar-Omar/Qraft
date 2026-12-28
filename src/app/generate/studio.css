@@ -952,3 +952,33 @@
     padding: 16px;
   }
 }
+.copy-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.copy-actions small {
+  grid-column: 1/-1;
+}
+.preview-jump a,
+.preview-jump button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+}
+.preview-jump button {
+  padding: 0 8px;
+  border-left: 1px solid currentColor;
+}
+.preview-jump button:disabled {
+  opacity: 0.6;
+}
+.preview-jump {
+  font-size: 14px;
+}
+@media (max-width: 370px) {
+  .preview-jump img {
+    display: none;
+  }
+}

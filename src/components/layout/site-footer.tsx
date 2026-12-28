@@ -11,6 +11,7 @@ export function SiteFooter() {
           <QraftLogo />
         </Link>
         <p>Free to use. Made for your browser.</p>
+        <Link href="/privacy">Privacy</Link>
         <Link href="/guides">Guides</Link>
         <a href={SITE.githubUrl} target="_blank" rel="noreferrer">
           GitHub <ArrowUpRight size={16} />

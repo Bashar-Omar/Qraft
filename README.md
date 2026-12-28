@@ -8,24 +8,24 @@ Design, scan and print QR codes and barcodes in your browser. No account or file
 
 ## Try it
 
-1. In **Generate**, enter a destination, choose a style and run the local self-test. Save an editable `.qraft.json` project or export SVG, PNG, JPEG or WebP.
+1. In **Generate**, enter a destination, choose a style and run the local self-test. Save an editable `.qraft.json` project or export SVG, PNG, JPEG or WebP. Copy SVG markup or a PNG image on supported browsers.
 2. In **Print & PDF**, choose a physical width including the quiet zone. Export a single code or repeat it on A4, Letter or custom paper. Print at actual size and scan a proof.
-3. In **Scan**, choose a PNG, JPEG or WebP, or allow camera access over HTTPS or localhost. Review decoded content before opening any destination. Send the original text to the QR editor without adding it to a URL.
-4. In **Batch**, try the sample, then import a CSV. Map the columns, inspect invalid rows and download the successful codes as a ZIP.
+3. In **Scan**, paste or select a PNG, JPEG or WebP, or allow camera access over HTTPS or localhost. Review decoded content before opening any destination. Send the original text to the QR editor without adding it to a URL.
+4. In **Batch**, try the sample, then import a CSV. Map the columns, inspect invalid rows and download successful codes as a ZIP or a multi-page PDF. A4 and Letter sheets fit up to 15 different codes per page, in source order.
 
 ## Coverage
 
-| Area    | Supported                                                                                                            | Limits                                                                                                                       |
-| ------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| QR      | URL, text, Wi-Fi, email, phone, SMS, contact, WhatsApp, calendar event, location, app link, social link and raw text | Static content. Changing a printed destination requires a separate redirect service.                                         |
-| Barcode | 12 curated, 6 expert and one experimental format                                                                     | Some formats only support rendering. The catalog identifies independent self-test coverage separately.                       |
-| Scan    | Native detection where available, then ZXing                                                                         | One result at a time. Image input up to 4 MiB and 4096 px per side. Device and format support vary.                          |
-| Print   | mm or inches, orientation, margins, gap and up to 12 × 12 copies                                                     | Standard QR stays vector. Styled QR and barcodes use an embedded PNG. Choose SVG for scalable styled artwork.                |
-| Batch   | Website, text and Wi-Fi QR or curated barcodes. SVG or PNG, manifest and optional error CSV.                         | Comma-separated UTF-8, header required, 250 data rows, 32 columns, 512 KiB. Generated code files limited to 48 MiB combined. |
+| Area    | Supported                                                                                                               | Limits                                                                                                                                  |
+| ------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| QR      | URL, text, Wi-Fi, email, phone, SMS, contact, WhatsApp, calendar event, location, app link, social link and raw text    | Static content. Changing a printed destination requires a separate redirect service.                                                    |
+| Barcode | 12 curated, 6 expert and one experimental format                                                                        | Some formats only support rendering. The catalog identifies independent self-test coverage separately.                                  |
+| Scan    | Native detection where available, then ZXing                                                                            | One result at a time. Image input up to 4 MiB and 4096 px per side. Device and format support vary.                                     |
+| Print   | mm or inches, orientation, margins, gap and up to 12 × 12 copies                                                        | Standard QR stays vector. Styled QR and barcodes use an embedded PNG. Choose SVG for scalable styled artwork.                           |
+| Batch   | Website, text and Wi-Fi QR or curated barcodes. SVG or PNG archive with manifest and optional error CSV, or PDF sheets. | UTF-8 with a header and comma, semicolon or tab separators, 250 data rows, 32 columns, 512 KiB. ZIP input limited to 48 MiB of artwork. |
 
 ### Privacy
 
-The application runs as a static site. Files, camera frames and payload processing stay in the browser. The host still receives ordinary page and asset requests. Opening a destination contacts that destination. Project files, codes and exported archives can reveal private content, including network passwords. Use non-sensitive filename columns.
+The application runs as a static site. Files, camera frames and payload processing stay in the browser. The host still receives ordinary page and asset requests. Opening a destination contacts that destination. Project files, codes and exported archives can reveal private content, including network passwords. Use non-sensitive filename columns. See [Privacy](src/app/privacy/page.tsx) for clipboard, camera and storage details.
 
 A successful self-test checks a rendered sample against its payload. It cannot predict every camera, printer, material or lighting condition.
 
@@ -38,13 +38,15 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The production build emits a static site in `out/`.
+Open [localhost:3000](http://localhost:3000). The production build emits a static site in `out/`. Set `NEXT_PUBLIC_SITE_URL` at build time to replace the default https://qraft-jade.vercel.app origin in canonical links, robots and the sitemap.
 
 ```sh
 pnpm verify
 pnpm exec playwright install --with-deps chromium
 pnpm test:e2e
 ```
+
+The build checks [compressed JavaScript limits](scripts/check-budgets.mjs) for each entry page. The browser suite includes automated accessibility checks in desktop and mobile layouts.
 
 ## Architecture
 

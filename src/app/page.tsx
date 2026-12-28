@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/metadata";
 import { PayloadIcon } from "@/features/generator/components/payload-icon";
 import Image from "next/image";
 import Link from "next/link";
@@ -39,6 +40,7 @@ const questions = [
   ],
 ] as const;
 
+export const metadata = pageMetadata("/");
 export default function HomePage() {
   return (
     <div className="overview">

@@ -1,6 +1,8 @@
 "use client";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, FileSpreadsheet, LockKeyhole } from "lucide-react";
+import { batchLayout, type BatchPaper } from "@/application/batch/print-batch";
 import type { ValidRow } from "@/application/batch/export-batch";
 import {
   fields,
@@ -14,7 +16,7 @@ import {
 } from "@/core/batch/rows";
 import type { QrDesignPresetId } from "@/core/design/presets";
 import type { RenderedCode } from "@/core/code/render";
-import { exportBatch, renderSample, loadTable } from "@/composition/batch";
+import { printBatch, exportBatch, renderSample, loadTable } from "@/composition/batch";
 import { PresetPicker } from "@/features/generator/components/preset-picker";
 import { downloadArtifact } from "@/features/generator/lib/download";
 import { QrPreview } from "@/features/generator/components/qr-preview";
@@ -67,7 +69,9 @@ function BatchEditor({ table, onClear }: { table: CsvTable; onClear: () => void 
   const [type, setType] = useState<BatchType>("url");
   const [mapping, setMapping] = useState(() => inferMapping(headers, "url"));
   const [preset, setPreset] = useState<QrDesignPresetId>("pure-mono");
-  const [format, setFormat] = useState<"svg" | "png">("svg");
+  const [format, setFormat] = useState<"svg" | "png" | "pdf">("svg");
+  const [paper, setPaper] = useState<BatchPaper>("A4");
+  const sheet = format === "pdf";
   const [template, setTemplate] = useState("{index}-{type}");
   const [name, setName] = useState(-1);
   const [errorsOnly, filter] = useState(false);
@@ -81,6 +85,10 @@ function BatchEditor({ table, onClear }: { table: CsvTable; onClear: () => void 
     [rows, headers, type, mapping, template, name],
   );
   const valid = records.filter((item) => item.valid);
+  const perPage = useMemo(() => batchLayout(paper).cells.length, [paper]);
+  const pageNumbers = new Map(
+    valid.map((item, index) => [item.row, Math.floor(index / perPage) + 1]),
+  );
   const errors = records.filter((item) => !item.valid);
   const current = valid.find((item) => item.row === selection) ?? valid[0];
   const busy = done !== null;
@@ -96,11 +104,19 @@ function BatchEditor({ table, onClear }: { table: CsvTable; onClear: () => void 
     progress(0);
     setNotice("");
     try {
-      const result = await exportBatch(records, { type, preset, format }, job.signal, progress);
+      const result =
+        format === "pdf"
+          ? await printBatch(records, { type, preset }, paper, job.signal, progress)
+          : await exportBatch(records, { type, preset, format }, job.signal, progress);
       job.signal.throwIfAborted();
       downloadArtifact(result.artifact);
       setNotice(
-        "ZIP prepared with " + result.count + " codes. Skipped " + result.skipped + " rows.",
+        (sheet ? "PDF" : "ZIP") +
+          " prepared with " +
+          result.count +
+          " codes. Skipped " +
+          result.skipped +
+          " rows.",
       );
     } catch (error) {
       setNotice(
@@ -108,7 +124,7 @@ function BatchEditor({ table, onClear }: { table: CsvTable; onClear: () => void 
           ? "Export cancelled. No file was saved."
           : error instanceof Error
             ? error.message
-            : "Could not create ZIP.",
+            : "Could not prepare this download.",
       );
     } finally {
       controller.current = null;
@@ -177,31 +193,62 @@ function BatchEditor({ table, onClear }: { table: CsvTable; onClear: () => void 
             </>
           )}
           <label className="work-field">
-            Filename template
-            <input maxLength={75} value={template} onChange={(e) => setTemplate(e.target.value)} />
-          </label>
-          <small>
-            Use {"{index}"}, {"{type}"} or {"{name}"}. Avoid sensitive columns in filenames.
-          </small>
-          {template.includes("{name}") && (
-            <label className="work-field">
-              Filename column
-              <select value={name} onChange={(e) => setName(Number(e.target.value))}>
-                <option value={-1}>Leave blank</option>
-                {columnOptions}
-              </select>
-            </label>
-          )}
-          <label className="work-field">
             Export format
             <select
               value={format}
-              onChange={(e) => setFormat(e.target.value === "png" ? "png" : "svg")}
+              onChange={(e) =>
+                setFormat(
+                  e.target.value === "pdf" ? "pdf" : e.target.value === "png" ? "png" : "svg",
+                )
+              }
             >
               <option value="svg">SVG · vector</option>
               <option value="png">PNG · 1024 px target</option>
+              <option value="pdf">PDF · print sheets</option>
             </select>
           </label>
+          {sheet ? (
+            <>
+              <label className="work-field">
+                Paper size
+                <select
+                  value={paper}
+                  onChange={(e) => setPaper(e.target.value === "Letter" ? "Letter" : "A4")}
+                >
+                  <option>A4</option>
+                  <option>Letter</option>
+                </select>
+              </label>
+              <small>
+                {Math.ceil(valid.length / perPage)}{" "}
+                {valid.length <= perPage && valid.length > 0 ? "page" : "pages"} · 3 × 5 per sheet ·
+                46 mm cells. Each code keeps its proportions.
+              </small>
+            </>
+          ) : (
+            <>
+              <label className="work-field">
+                Filename template
+                <input
+                  maxLength={75}
+                  value={template}
+                  onChange={(e) => setTemplate(e.target.value)}
+                />
+              </label>
+              <small>
+                Use {"{index}"}, {"{type}"} or {"{name}"}. Avoid sensitive columns in filenames.
+              </small>
+              {template.includes("{name}") && (
+                <label className="work-field">
+                  Filename column
+                  <select value={name} onChange={(e) => setName(Number(e.target.value))}>
+                    <option value={-1}>Leave blank</option>
+                    {columnOptions}
+                  </select>
+                </label>
+              )}
+            </>
+          )}
         </fieldset>
         {busy ? (
           <>
@@ -220,12 +267,13 @@ function BatchEditor({ table, onClear }: { table: CsvTable; onClear: () => void 
             onClick={() => void run()}
           >
             <Download size={17} />
-            Download ZIP ({valid.length})
+            Download {sheet ? "PDF" : "ZIP"} ({valid.length})
           </button>
         )}
         <small>
-          Only valid rows are included. The ZIP contains a manifest and an error report for skipped
-          rows. Split large batches if the files exceed 48 MiB.
+          {sheet
+            ? "Only valid rows print, in CSV order. Download errors separately. Print at actual size and check a sample."
+            : "Only valid rows are included. The ZIP contains a manifest and an error report for skipped rows. Split batches above 48 MiB."}
         </small>
         {notice && <p role="status">{notice}</p>}
       </div>
@@ -268,7 +316,7 @@ function BatchEditor({ table, onClear }: { table: CsvTable; onClear: () => void 
             <thead>
               <tr>
                 <th>Row</th>
-                <th>File</th>
+                <th>{sheet ? "Page" : "File"}</th>
                 <th>Result</th>
               </tr>
             </thead>
@@ -277,7 +325,11 @@ function BatchEditor({ table, onClear }: { table: CsvTable; onClear: () => void 
                 <tr key={item.row}>
                   <td>{item.row}</td>
                   <td>
-                    {item.base}.{format}
+                    {sheet
+                      ? item.valid
+                        ? pageNumbers.get(item.row)
+                        : "—"
+                      : item.base + "." + format}
                   </td>
                   <td>
                     {item.valid ? (
@@ -304,6 +356,7 @@ function BatchEditor({ table, onClear }: { table: CsvTable; onClear: () => void 
 }
 
 export function BatchStudio() {
+  const ready = useHydrated();
   const [table, setTable] = useState<CsvTable | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -322,21 +375,26 @@ export function BatchStudio() {
     <div className="work-page">
       <section className="shell">
         <h1>Batch codes</h1>
-        <p className="work-intro">Turn a spreadsheet into a ZIP of QR codes or barcodes.</p>
+        <p className="work-intro">
+          Turn a spreadsheet into a ZIP or printable sheets of QR codes or barcodes.
+        </p>
         {table ? (
           <BatchEditor table={table} onClear={() => setTable(null)} />
         ) : (
           <div className="work-panel import-panel">
             <FileSpreadsheet size={48} strokeWidth={1.4} />
             <h2>Choose a CSV file</h2>
-            <p>Use a UTF-8 file with a header and up to 250 rows, 32 columns and 512 KiB.</p>
+            <p>
+              Use UTF-8 with a header and comma, semicolon or tab separators. Up to 250 rows, 32
+              columns and 512 KiB.
+            </p>
             <div className="work-actions">
               <label className="button button--primary file-action">
                 Choose CSV
                 <input
                   type="file"
-                  disabled={busy}
-                  accept=".csv,text/csv"
+                  disabled={!ready || busy}
+                  accept=".csv,.tsv,text/csv,text/tab-separated-values"
                   aria-label="Choose CSV"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
@@ -347,13 +405,17 @@ export function BatchStudio() {
               </label>
               <button
                 className="button button--secondary"
-                disabled={busy}
+                disabled={!ready || busy}
                 onClick={() => void load()}
               >
                 Try sample data
               </button>
             </div>
-            <button className="text-action" onClick={() => csvDownload("qraft-template", sample)}>
+            <button
+              disabled={!ready}
+              className="text-action"
+              onClick={() => csvDownload("qraft-template", sample)}
+            >
               Download CSV template
             </button>
             {message && <p role="alert">{message}</p>}

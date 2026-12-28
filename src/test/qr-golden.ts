@@ -1,30 +1,26 @@
-import { Bitmap } from "qr";
-import decodeQR from "qr/decode.js";
-
+import {
+  BinaryBitmap,
+  DecodeHintType,
+  HybridBinarizer,
+  QRCodeReader,
+  RGBLuminanceSource,
+} from "@zxing/library";
 import type { QrMatrix } from "@/core/code/render";
 
-const GOLDEN_DECODE_SCALE = 4;
-
-function scaleMatrixForDecode(matrix: QrMatrix, scale: number): boolean[][] {
-  if (!Number.isInteger(scale) || scale < 1) {
-    throw new Error("Decode scale must be a positive integer.");
-  }
-
-  const scaled: boolean[][] = [];
-
-  for (const row of matrix) {
-    const expandedRow = row.flatMap((module) => Array<boolean>(scale).fill(module));
-
-    for (let index = 0; index < scale; index += 1) {
-      scaled.push([...expandedRow]);
-    }
-  }
-
-  return scaled;
-}
-
+// Decode the emitted modules independently of the encoder and its private bitmap types.
 export function decodeQrMatrixForGoldenTest(matrix: QrMatrix): string {
-  const data = scaleMatrixForDecode(matrix, GOLDEN_DECODE_SCALE);
-  const bitmap = new Bitmap({ width: data[0].length, height: data.length }, data);
-  return decodeQR(bitmap.toImage());
+  const scale = 4;
+  const side = matrix.length * scale;
+  const pixels = new Uint8ClampedArray(side * side);
+  for (let y = 0; y < side; y++) {
+    const row = matrix[Math.floor(y / scale)];
+    for (let x = 0; x < side; x++) pixels[y * side + x] = row[Math.floor(x / scale)] ? 0 : 255;
+  }
+  const source = new RGBLuminanceSource(pixels, side, side);
+  return new QRCodeReader()
+    .decode(
+      new BinaryBitmap(new HybridBinarizer(source)),
+      new Map([[DecodeHintType.PURE_BARCODE, true]]),
+    )
+    .getText();
 }

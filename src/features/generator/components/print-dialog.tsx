@@ -179,6 +179,12 @@ export function PrintDialog({ code, disabled }: { code: RenderedCode; disabled: 
                 <strong>
                   {layout.cells.length} × {layout.width.toFixed(2)} by {layout.height.toFixed(2)} mm
                 </strong>
+                {isRenderedQrCode(code) && (
+                  <small>
+                    {(layout.width / code.metadata.totalModules).toFixed(3)} mm per module ·{" "}
+                    {code.metadata.quietZoneModules} clear modules per side
+                  </small>
+                )}
                 <small>
                   Target at {settings.dpi} DPI · {layout.pixelWidth} × {layout.pixelHeight} px
                 </small>

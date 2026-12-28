@@ -31,7 +31,8 @@ export class QrRenderer implements CodeRenderer<RenderedQrCode> {
 
     const design = parseQrDesign(request.options?.design ?? DEFAULT_QR_DESIGN);
 
-    if (isDefaultQrDesign(design)) {
+    // Changing only the border preserves the exact standard matrix and vector PDF path.
+    if (isDefaultQrDesign({ ...design, quietZoneModules: DEFAULT_QR_DESIGN.quietZoneModules })) {
       return this.standardRenderer.render({
         ...request,
         options: {

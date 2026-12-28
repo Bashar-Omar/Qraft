@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Maximize2, X } from "lucide-react";
 export function PreviewStage({
   children,
@@ -10,9 +10,24 @@ export function PreviewStage({
   id: string;
 }) {
   const [surface, setSurface] = useState("grid");
+  const [announcement, setAnnouncement] = useState("");
+  useEffect(() => {
+    if (status === "waiting") return;
+    const timer = window.setTimeout(
+      () =>
+        setAnnouncement(
+          status === "ready" ? "Preview ready." : "Preview unavailable. Check your content.",
+        ),
+      450,
+    );
+    return () => window.clearTimeout(timer);
+  }, [status]);
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <div className="preview-block" id={id}>
+      <span className="sr-only" role="status">
+        {announcement}
+      </span>
       <div className="studio-pane__heading">
         <h2>Live preview</h2>
         <button
