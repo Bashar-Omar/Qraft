@@ -32,14 +32,14 @@
     "pdf-lib": "1.17.1",
     "qr": "0.6.0",
     "qr-code-styling": "1.9.2",
-    "react": "19.2.8",
+    "react": "19.3.1",
     "react-dom": "19.2.8"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "^24.0.0",
-    "@types/react": "^19.0.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "19.2.7",
     "eslint": "^9.0.0",
     "eslint-config-next": "16.5.3",
