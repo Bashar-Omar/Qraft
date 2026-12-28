@@ -1,0 +1,42 @@
+name: Bug report
+description: Help us reproduce a problem in the studio, scanner, batch or print flow.
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic data only. Remove passwords, private URLs and contact details from files and screenshots. Follow the [security policy](https://github.com/Bashar-Omar/Qraft/security/policy) for vulnerabilities.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - QR studio
+        - Barcode studio
+        - Scan
+        - Batch
+        - Export or print
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device and Qraft version or URL
+      placeholder: Safari on iPhone, public deployment
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include a safe sample, format, dimensions and reader if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect and what happened?
+    validations:
+      required: true

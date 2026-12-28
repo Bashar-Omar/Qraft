@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Qraft guides
+    url: https://qraft-jade.vercel.app/guides
+    about: Check design, scanning and print guidance.
+  - name: Security policy
+    url: https://github.com/Bashar-Omar/Qraft/security/policy
+    about: Read the private reporting instructions before sharing sensitive details.
